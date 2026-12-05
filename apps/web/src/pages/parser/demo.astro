@@ -50,12 +50,12 @@ const fromMarkdownDemo = {
     <a href="https://scrapbox.io/help-jp/その他の書き方" target="_blank">
       /help-jp/その他の書き方
     </a>
-    のページを入力例に使います。実装タブのコードを、そのまま描画タブで確かめられます。
+    のページが入力例です。実装タブのコードがどのように見えるか、描画タブで確かめてみましょう。
   </p>
 
   <h2 id="そのままHTMLに変換する">{demos[0].heading}</h2>
   <p class="lead">
-    <code>parse</code> の結果を <code>toHtml</code> に渡すだけで、HTML にできます。
+    HTML への変換は、<code>parse</code> の結果を <code>toHtml</code> に渡すだけです。
   </p>
 
   <div class="demo">
@@ -87,9 +87,9 @@ const fromMarkdownDemo = {
 
   <h2 id="リンク先とアイコンを渡す">{demos[1].heading}</h2>
   <p class="lead">
-    <a href="/parser/html/#pageurl">pageUrl</a> と{" "}
-    <a href="/parser/html/#iconimageurl">iconImageUrl</a> を渡して、ページ名から作る URL
-    を指定します。プロジェクト名はパーサーに渡されないため、URL は呼び出し側が決めます。
+    <a href="/parser/html/#page-url">pageUrl</a> と{" "}
+    <a href="/parser/html/#icon-url">iconImageUrl</a> を渡して、ページ名から作る URL
+    を指定してください。パーサーにはプロジェクト名を渡さないので、URL を決めるのは呼び出し側です。
   </p>
 
   <div class="demo">
@@ -112,7 +112,7 @@ const fromMarkdownDemo = {
   <h2 id="Markdownから読む">{fromMarkdownDemo.heading}</h2>
   <p class="lead">
     逆向きに、ChatGPT の回答のような Markdown を<a href="/markdown/">@cosense-toolbox/markdown</a>{" "}
-    で読むと、Cosense のページに貼れる記法のテキストや、Cosense の AST になります。
+    で読むと、Cosense のページに貼れる記法のテキストや、Cosense の AST を作れます。
   </p>
 
   <div class="demo">

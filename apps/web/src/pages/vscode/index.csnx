@@ -18,8 +18,8 @@ toc:
 ---
 VS Code 拡張
 
-Cosense Toolbox の VS Code 拡張は `.csn` / `.csnx` に色を付け、ページ名を補完し、リンク切れを知らせます。
-Language Server も拡張に含まれています。Marketplace にはまだ公開していないため、まずはリポジトリから試してください。
+Cosense Toolbox の VS Code 拡張では、`.csn` / `.csnx` の色付け、ページ名の補完、リンク切れの診断を使えます。
+Language Server も拡張の一部です。Marketplace にはまだ公開していないため、まずはリポジトリから試してください。
 
 code:sh
  git clone https://github.com/qaynam/cosense-toolbox.git
@@ -30,17 +30,17 @@ code:sh
 
 <DocHeading level={2} id="features" title="機能" />
 
-色付けには TextMate 文法と Language Server の semantic tokens を使います。サーバー起動前も基本の色が付き、起動後に semantic tokens が色を補います。
+色付けの仕組みは、TextMate 文法と Language Server の semantic tokens の2つです。サーバー起動前も基本の色が付き、起動後に semantic tokens が色を補います。
 
-`[` の中と `#` の後でページ名を補完し、`[ページ名]` から対象ファイルへ移動できます。存在しないページへのリンクも診断します。
+`[` の中と `#` の後でページ名を補完し、`[ページ名]` から対象ファイルへ移動できます。存在しないページへのリンクも、診断の対象です。
 
 <DocHeading level={2} id="development" title="開発版を試す" />
 
-`apps/vscode-cosense` を VS Code で開き、F5 (`Run the extension`) を押しても試せます。拡張を読み込んだ別のウィンドウが開きます。
+`apps/vscode-cosense` を VS Code で開き、F5 (`Run the extension`) を押す方法でも試してみてください。拡張を読み込んだ別のウィンドウが開きます。
 
 <DocHeading level={2} id="install" title="VSIX をインストールする" />
 
-拡張を `.vsix` にまとめ、VS Code に入れます。
+VS Code にインストールするには、拡張を `.vsix` にまとめてください。
 
 code:sh
  cd apps/vscode-cosense
@@ -49,6 +49,6 @@ code:sh
 
 <DocHeading level={2} id="settings" title="設定" />
 
-`cosense.sources` はページを探す場所、`cosense.unresolvedLinks` はリンク切れ診断の重大度、`cosense.frontmatter` は先頭の YAML の扱いを指定します。別の Language Server を使う場合は `cosense.server.path` に実行ファイルを指定します。
+`cosense.sources` で指定するのはページを探す場所、`cosense.unresolvedLinks` はリンク切れ診断の重大度、`cosense.frontmatter` は先頭の YAML の扱いです。別の Language Server を使う場合は `cosense.server.path` に実行ファイルを指定してください。
 
 Marketplace への公開はまだ準備中です。ローカルの開発版は [VS Code 拡張のソース https://github.com/qaynam/cosense-toolbox/tree/main/apps/vscode-cosense] から試せます。

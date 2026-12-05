@@ -22,7 +22,7 @@ toc:
 AST のヘルパー
 
 `@cosense-toolbox/parser/utils` には、AST をたどり、必要なノードを取り出す関数があります。
-ここでは次のページを例にします。
+次のページを例に、使い方を見ていきましょう。
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"
@@ -33,7 +33,7 @@ code:ts
 
 <DocHeading level={2} id="visit" title="visit" />
 
-`visit(tree, type?, visitor)` は木を深さ優先で走査します。型を指定すると、その型のノードだけが visitor に渡ります。
+`visit(tree, type?, visitor)` は、木を深さ優先で走査する関数です。型を指定すると、その型のノードだけを visitor に渡します。
 
 code:ts
  import { visit } from "@cosense-toolbox/parser/utils"
@@ -42,17 +42,17 @@ code:ts
    console.log(node.target)
  })
 
-visitor が `"skip"` を返すと、そのノードの子をたどりません。`"exit"` を返すと走査全体を終了します。それ以外の値では走査を続けます。
+visitor が `"skip"` を返すと、そのノードの子をたどりません。`"exit"` なら走査全体を終了し、それ以外の値なら走査を続けます。
 
 <DocHeading level={2} id="find" title="find と collect" />
 
-`find(tree, type)` は指定した型の最初のノードを返し、見つからなければ `null` を返します。`collect(tree, type)` は該当するノードを出現順にすべて返します。
+`find(tree, type)` は指定した型の最初のノードを返し、見つからなければ `null` を返します。該当するノードを出現順にすべて得たいときは、`collect(tree, type)` です。
 
-返り値の型は `type` から導出されるため、たとえば `collect(page, "icon")` は `IconNode[]` になります。
+返り値の型は `type` から決まります。たとえば `collect(page, "icon")` なら `IconNode[]` です。
 
 <DocHeading level={2} id="links" title="collectLinks" />
 
-`collectLinks(tree)` は内部リンクとハッシュタグの参照先を、出現順・重複なしで返します。`[ページ名]` と `#ページ名` は同じ名前としてまとめられます。
+`collectLinks(tree)` は内部リンクとハッシュタグの参照先を、出現順・重複なしで返します。`[ページ名]` と `#ページ名` は同じ名前として扱うので、重複しません。
 
 `includeProjectLinks: true` を指定すると、`[/project/page]` 形式の別プロジェクトへのリンクも含めます。既定では含めません。
 
@@ -62,6 +62,6 @@ visitor が `"skip"` を返すと、そのノードの子をたどりません�
 
 <DocHeading level={2} id="raw-text" title="rawTextOf" />
 
-`rawTextOf(source, node)` は `position` を使ってノードに対応するソース文字列を切り出します。`[リンク]` のような記法では、括弧などのマーカーも含めて返します。
+`rawTextOf(source, node)` は `position` を使ってノードに対応するソース文字列を切り出します。`[リンク]` のような記法なら、括弧などのマーカーも含んだ文字列です。
 
 この関数群はパーサー本体を import しないため、サーバーで作った AST をクライアントで走査する構成にも使えます。

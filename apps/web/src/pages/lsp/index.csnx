@@ -18,10 +18,10 @@ toc:
 ---
 Language Server
 
-`@cosense-toolbox/lsp` は `.csn` / `.csnx` を読み、Language Server Protocol を通じてエディターへ補完などの情報を渡します。
-パーサーには同じリポジトリの `@cosense-toolbox/parser` を使います。エディターとサイトビルドで記法の解釈がそろいます。
+`@cosense-toolbox/lsp` は、`.csn` / `.csnx` を読む Language Server です。Language Server Protocol を通じて、エディターへ補完などの情報を渡します。
+パーサーは同じリポジトリの `@cosense-toolbox/parser` なので、エディターとサイトビルドで記法の解釈がそろいます。
 
-単体で試すときは、インストールして標準入出力モードで起動します。
+単体で試すなら、インストールして標準入出力モードで起動してみましょう。
 
 code:sh
  npm install -g @cosense-toolbox/lsp
@@ -29,13 +29,13 @@ code:sh
 
 <DocHeading level={2} id="features" title="機能" />
 
-色付け、ページ名の補完、定義ジャンプ、リンク切れの診断を使えます。色付けには semantic tokens を使います。
+色付け、ページ名の補完、定義ジャンプ、リンク切れの診断を使えます。色付けに使うのは semantic tokens です。
 
 エディターから起動するには [VS Code 拡張] または [Zed 拡張] を使ってください。
 
 <DocHeading level={2} id="settings" title="エディターの設定" />
 
-サーバーの設定は `initialization_options` で渡します。
+サーバーの設定は `initialization_options` で渡してください。
 
 code:jsonc
  {
@@ -53,7 +53,7 @@ code:jsonc
 code:sh
  csn-lsp check src/content src/pages
 
-既定ではリンク切れが1件でもあると終了コード `1` になります。報告だけにしたい場合は `--unresolved-links warning` を指定します。コマンド固有の既定値は `error` です。
+既定ではリンク切れが1件でもあると、終了コードは `1` です。報告だけにしたい場合は `--unresolved-links warning` を指定してください。このコマンド固有の既定値は `error` です。
 
 <DocHeading level={2} id="api" title="ライブラリとして使う" />
 

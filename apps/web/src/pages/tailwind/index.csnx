@@ -20,7 +20,7 @@ Tailwind CSS
 
 <DocHeading level={2} id="install" title="インストール" />
 
-Tailwind CSS v4 の CSS にプラグインを登録します。
+まずは Tailwind CSS v4 の CSS にプラグインを登録しましょう。
 
 code:sh
  npm install -D @cosense-toolbox/tailwind
@@ -29,27 +29,27 @@ code:css
  @import "tailwindcss";
  @plugin "@cosense-toolbox/tailwind";
 
-描画したページは `cosense` クラスを付けた要素で包みます。
+描画したページを包む要素に、`cosense` クラスを付けてください。
 
 code:astro
  <article class="cosense" set:html={toHtml(page)} />
 
 <DocHeading level={2} id="modifiers" title="記法ごとに調整する" />
 
-`cosense-link:` など記法別の modifier の後ろに Tailwind のクラスを書くと、その記法だけを変更できます。
+特定の記法だけ見た目を変えるには、`cosense-link:` など記法別の modifier の後ろに Tailwind のクラスを書きます。
 
 code:html
  <article class="cosense cosense-link:text-sky-700 cosense-code:bg-slate-100 cosense-title:text-4xl">
    …
  </article>
 
-`cosense-link:` はリンク、`cosense-title:` はタイトル、`cosense-code:` はインラインコードに適用されます。`hover:`、`dark:`、`md:` など Tailwind の variant とも組み合わせられます。
+`cosense-link:` の対象はリンク、`cosense-title:` はタイトル、`cosense-code:` はインラインコードです。`hover:`、`dark:`、`md:` など Tailwind の variant とも組み合わせられます。
 
-装飾記号を対象にする場合は `cosense-deco-[記号]:` を使います。たとえば `cosense-deco-[|]:text-sky-700` は `[| テキスト]` の装飾に当たります。
+装飾記号を対象にする場合は `cosense-deco-[記号]:` を使ってください。たとえば `cosense-deco-[|]:text-sky-700` の対象は、`[| テキスト]` の装飾です。
 
 <DocHeading level={2} id="customize" title="適用範囲とカスタマイズ" />
 
-`not-cosense` クラスを付けた要素とその子孫には、既定スタイルも modifier も適用されません。ページ内に埋め込んだ別の UI を Cosense の見た目から切り離すときに使います。
+ページ内に埋め込んだ別の UI を Cosense の見た目から切り離すには、`not-cosense` クラスを付けます。その要素と子孫には、既定スタイルも modifier も適用しません。
 
 CSS 変数や `className` オプションなど、詳しい設定は [Tailwind プラグインの README https://github.com/qaynam/cosense-toolbox/blob/main/packages/tailwind/README.md] にあります。
 

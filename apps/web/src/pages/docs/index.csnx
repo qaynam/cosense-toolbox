@@ -18,9 +18,9 @@ toc:
 ---
 Cosense Toolbox ドキュメント
 
-Cosense のページを読み、表示し、エディターやサイトで使うための道具をまとめています。やりたいことからガイドを選んでください。
+Cosense のページを読み込む、表示する、エディターやサイトで使う。ここには、そんな用途に合わせた道具をまとめています。やりたいことからガイドを選んでください。
 
-まずはページを読み込んで、HTML に変換します。
+まずはページを読み込んで、HTML に変換してみましょう。
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"
@@ -31,32 +31,32 @@ code:ts
 
 <DocHeading level={2} id="start" title="まず使う" />
 
- `@cosense-toolbox/parser` を使うなら [Cosense 記法パーサー] から始めます。
+ `@cosense-toolbox/parser` を使うなら、最初に読むのは [Cosense 記法パーサー] です。
  パースや HTML 変換の使い分けを知るには、[パース] と [HTML への変換] を読んでください。
  `.csn` / `.csnx` を Astro のサイトに組み込むなら [Astro 統合]、エディターで書くなら [VS Code 拡張] または [Zed 拡張] が入口です。
 
-用語の意味は [用語集] にまとめています。
+初めて見る言葉があれば、[用語集] で意味を確かめてください。
 
 <DocHeading level={2} id="choose" title="目的から選ぶ" />
 
-Cosense の記法を自分のアプリで読み取る場合は、[Cosense 記法パーサー] を使います。Markdown を Cosense の記法や AST に変える場合は、[Markdown から読む] をご覧ください。
+Cosense の記法を自分のアプリで読み取りたいなら、[Cosense 記法パーサー] が入口です。Markdown を Cosense の記法や AST に変える場合は、[Markdown から読む] をご覧ください。
 
-ページをサイトとして公開する場合は [Cosense X] と [Astro 統合] を使います。記事、タグ、リンクグラフの組み立て方は [Astro ブログの実例] にあります。
+ページをサイトとして公開するには、[Cosense X] と [Astro 統合] を使います。[Astro ブログの実例] では、記事、タグ、リンクグラフの組み立て方を確かめてみてください。
 
-エディターで `.csn` / `.csnx` を書く場合は [VS Code 拡張] または [Zed 拡張] を使います。別のエディターとつなぐときは [Language Server] と [TextMate 文法] を組み合わせます。
+エディターで `.csn` / `.csnx` を書くなら [VS Code 拡張] または [Zed 拡張] です。別のエディターとつなぐときは、[Language Server] と [TextMate 文法] を組み合わせてください。
 
 HTML の見た目を整える場合は [既定のスタイル]、Tailwind CSS を使う場合は [Tailwind CSS] をご覧ください。
 
 <DocHeading level={2} id="packages" title="パッケージ一覧" />
 
-`@cosense-toolbox/parser` は記法を AST にします。AST の構造は [AST と位置情報]、ノードの検索やリンク抽出は [AST のヘルパー]、独自記法の追加は [記法の拡張] をご覧ください。
+`@cosense-toolbox/parser` は、記法を AST に変換するパッケージです。AST の構造は [AST と位置情報]、ノードの検索やリンク抽出は [AST のヘルパー]、独自記法の追加は [記法の拡張] をご覧ください。
 
-`@cosense-toolbox/markdown` は Markdown を AST や Cosense の記法に変えます。
+`@cosense-toolbox/markdown` は、Markdown を AST や Cosense の記法に変えるパッケージです。
 `@cosense-toolbox/cosense-x` は `.csn` / `.csnx` を JSX モジュールに変換します。
-`@cosense-toolbox/astro` は Astro のページと content collection で Cosense のページを扱います。
+Astro のページと content collection で Cosense のページを扱うには、`@cosense-toolbox/astro` を使ってください。
 
 `@cosense-toolbox/style` はパーサーが出力する HTML 用の CSS です。
-`@cosense-toolbox/tailwind` は Tailwind CSS から同じ見た目を適用するプラグインです。
+`@cosense-toolbox/tailwind` を使うと、Tailwind CSS から同じ見た目を適用できます。
 `@cosense-toolbox/lsp` はエディターへ補完や定義ジャンプを渡し、リンク切れを知らせます。
 `@cosense-toolbox/textmate` は `.csn` / `.csnx` の色付けに使う文法です。
 

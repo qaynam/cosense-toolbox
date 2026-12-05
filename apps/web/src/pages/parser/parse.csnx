@@ -30,7 +30,7 @@ toc:
 ---
 パース
 
-Cosense のテキストを AST に変換する関数を紹介します。どの関数も例外を投げず、記法として成立しない部分は通常のテキストとして返します。
+Cosense のテキストを AST に変換するときは、読む範囲に合わせて関数を選びましょう。どの関数も例外は投げません。記法として成立しない部分は、通常のテキストとして返します。
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"
@@ -39,8 +39,8 @@ code:ts
 
 <DocHeading level={2} id="parse" title="parse" />
 
-`parse(source, options?)` はページ全体を受け取り、ブロックの並びを返します。1行目はタイトル、`code:` と `table:` は複数行のブロックとして扱います。
-タイトル行は Cosense Web と同じく記法を読まず、`[x]` も `#tag` も書いたままの文字になります。ページではない文字列の記法を読むときは、本文の 1 行なら `parseLine`、文章の断片なら `tokenizeInline` を使います。
+`parse(source, options?)` はページ全体を受け取り、ブロックの並びを返します。1行目はタイトル、`code:` と `table:` は複数行のブロックです。
+タイトル行では、Cosense Web と同じく記法を読みません。`[x]` も `#tag` も書いたままの文字です。ページではない文字列の記法を読むときは、本文の 1 行なら `parseLine`、文章の断片なら `tokenizeInline` を使います。
 
 code:ts
  for (const block of page.children) {
@@ -49,7 +49,7 @@ code:ts
    }
  }
 
-独自記法は `options.extensions` で追加できます。テーブルのセルでは既定でリンク記法だけを読みます。行と同じ記法を使うには、[記法の拡張] の `tableCellNotation` をご覧ください。
+独自記法を加えるには `options.extensions` を使ってください。テーブルのセルで既定で読むのは、リンク記法だけです。行と同じ記法を使うには、[記法の拡張] の `tableCellNotation` をご覧ください。
 
 <DocHeading level={2} id="parse-line" title="parseLine" />
 
@@ -59,7 +59,7 @@ code:ts
 
 <DocHeading level={2} id="tokenize-inline" title="tokenizeInline" />
 
-`tokenizeInline(source, options?)` は、行内の記法だけを解析してインラインノードの配列を返します。改行を含まない1行を渡してください。インデントや引用の判定は行いません。
+`tokenizeInline(source, options?)` は、行内の記法だけを解析してインラインノードの配列を返します。改行を含まない1行を渡してください。インデントや引用は判定しません。
 
 <DocHeading level={2} id="create-parser" title="createParser" />
 
@@ -67,11 +67,11 @@ code:ts
 
 <DocHeading level={2} id="image-src" title="imageSrcOf" />
 
-`imageSrcOf(node)` は、画像ノードを `<img src>` に入れる URL を返します。ほとんどは書かれた URL のままです。ハッシュだけの Gyazo の URL (`https://gyazo.com/{hash}`) は Gyazo のページの HTML を返すので、Gyazo が本来のファイルへ転送してくれる `https://gyazo.com/{hash}/raw` に直します。AST 内の URL 自体は変更しません。
+`imageSrcOf(node)` は、画像ノードを `<img src>` に入れる URL を返します。通常はソースに書いた URL のままです。ハッシュだけの Gyazo の URL (`https://gyazo.com/{hash}`) は Gyazo のページの HTML を返すので、Gyazo が本来のファイルへ転送してくれる `https://gyazo.com/{hash}/raw` に直します。AST 内の URL 自体は変更しません。
 
 <DocHeading level={2} id="embed-src" title="asEmbedSrc" />
 
-`asEmbedSrc(node)` は、`embed` ノードを `<iframe>` に入れるプレーヤーの URL にします。YouTube の開始位置 (`t`) と再生リスト (`list`) は引き継ぎます。Cosense Web が埋め込まないサービスの `provider` なら `null` を返します。
+`asEmbedSrc(node)` は、`embed` ノードから `<iframe>` に入れるプレーヤーの URL を作ります。YouTube の開始位置 (`t`) と再生リスト (`list`) も引き継ぐので、指定し直す必要はありません。Cosense Web が埋め込まないサービスの `provider` なら、戻り値は `null` です。
 
 code:ts
  import { asEmbedSrc, parseLine } from "@cosense-toolbox/parser"
@@ -81,10 +81,10 @@ code:ts
 
 <DocHeading level={2} id="map-url" title="asMapUrl" />
 
-`asMapUrl(node)` は、`location` ノードを Google マップの URL にします。Cosense Web の地図のリンク先と同じ形で、ラベルがあればその名前で検索し、無ければ座標の場所を開きます。
+`asMapUrl(node)` は、`location` ノードから Google マップの URL を作る関数です。Cosense Web の地図のリンク先と同じ形で、ラベルがあればその名前で検索し、無ければ座標の場所を開きます。
 
 <DocHeading level={2} id="line-endings" title="改行コード" />
 
 `normalizeLineEndings(source)` は CRLF と CR を LF にそろえます。`parse` は解析前に正規化するため、位置情報をソースと照合するときは正規化後の文字列を基準にしてください。
 
-AST の構造については [AST と位置情報] をご覧ください。
+AST の構造は [AST と位置情報] で確かめられます。

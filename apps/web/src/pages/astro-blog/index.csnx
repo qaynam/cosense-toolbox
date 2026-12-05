@@ -15,7 +15,7 @@ toc:
 ---
 Astro ブログの実例
 
-`examples/astro-blog` は、`.csn` / `.csnx` で記事を書く Astro の例です。リポジトリを複製して、次のコマンドで起動します。
+`examples/astro-blog` は、`.csn` / `.csnx` で記事を書く Astro の例です。リポジトリを複製し、次のコマンドで起動してみましょう。
 
 code:sh
  cd examples/astro-blog
@@ -25,15 +25,15 @@ code:sh
 記事一覧、タグ、逆リンク、2 段先のリンク、Cosense からのページ取得を試せます。
 
 <DocHeading level={2} id="run" title="起動する" />
-この例はルートのワークスペースには含まれていません。npm に公開したパッケージを使うため、`examples/astro-blog` で `bun install` を実行します。
+この例はルートのワークスペースには含まれていません。npm に公開したパッケージを使うため、`examples/astro-blog` で `bun install` を実行してください。
 
 <DocHeading level={2} id="contents" title="サンプルの内容" />
 `src/content/posts/` に `.csn` の記事と、コンポーネントを使う `.csnx` の記事があります。`draft.csn` は下書きの例です。
-`src/pages/about.csnx` は Astro のページとして直接配信する例です。`src/pages/posts/[slug].astro` は記事ページとリンクグラフを、`src/pages/tags/[tag].astro` はタグ別一覧を作ります。
+`src/pages/about.csnx` は Astro のページとして直接配信する例です。記事ページとリンクグラフは `src/pages/posts/[slug].astro`、タグ別一覧は `src/pages/tags/[tag].astro` で作ります。
 Astro 統合の設定は `astro.config.mjs`、`.csnx` から使うコンポーネントは `src/components/cosense.ts` にあります。
 
 <DocHeading level={2} id="local" title="手元のパッケージで試す" />
-公開前の変更を試す場合は、対象パッケージをビルドして `bun link` で example から参照します。`package.json` や `bun.lock` は書き換わりません。
+公開前の変更を試すには、対象パッケージをビルドして `bun link` で example から参照してください。`package.json` や `bun.lock` は書き換わりません。
 
 code:sh
  # 対象パッケージのディレクトリで実行
@@ -43,4 +43,4 @@ code:sh
  # examples/astro-blog で実行
  bun link @cosense-toolbox/astro
 
-npm に公開された版へ戻すときは `bun install --force` を実行します。ディレクトリ構成やリンク方法の詳細は [サンプルの README https://github.com/qaynam/cosense-toolbox/blob/main/examples/astro-blog/README.md] をご覧ください。
+npm の公開版へ戻すコマンドは `bun install --force` です。ディレクトリ構成やリンク方法の詳細は [サンプルの README https://github.com/qaynam/cosense-toolbox/blob/main/examples/astro-blog/README.md] をご覧ください。

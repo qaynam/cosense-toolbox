@@ -24,7 +24,7 @@ toc:
 ---
 Markdown から読む
 
-ChatGPT の回答や README のような Markdown を、Cosense のページに貼れる記法のテキストや、Cosense の AST にします。
+ChatGPT の回答や README のような Markdown を、Cosense のページに貼りたいことはないでしょうか。`@cosense-toolbox/markdown` なら、Cosense の記法のテキストや AST に変換できます。
 
 code:ts
  import { markdownToCosenseText } from "@cosense-toolbox/markdown"
@@ -34,12 +34,12 @@ code:ts
 
 <DocHeading level={2} id="package" title="@cosense-toolbox/markdown" />
 
-Markdown の文字列から読むなら、`@cosense-toolbox/markdown` を使います。読み方は remark と同じです (CommonMark と GFM、`$...$` の数式)。
+Markdown の文字列から読むには、`@cosense-toolbox/markdown` を使ってください。読み方は remark と同じです (CommonMark と GFM、`$...$` の数式)。
 
  `markdownToCosenseText(markdown, options?)` → Cosense のページに貼れる記法のテキスト。1 行目はタイトル
  `parseFromMarkdown(markdown, options?)` → Cosense の AST。`parse` の結果と同じ型なので、[HTML への変換] や [AST のヘルパー] にそのまま渡せます
 
-`markdownToCosenseText` には、[独自形式への変換] の `toCosenseText` と同じ `handlers` と `extensions` を渡せます。書き出しを変えたいときに使います。
+書き出しを変えたいときは、`markdownToCosenseText` に `handlers` と `extensions` を渡してください。[独自形式への変換] の `toCosenseText` と同じ指定です。
 
 code:ts
  // ### の見出しを [** ] にする
@@ -47,11 +47,11 @@ code:ts
    extensions: [{ decoration: (output, node) => (node.sizeLevel === 2 ? output.replace("***", "**") : output) }],
  })
 
-Markdown との変換は、`@cosense-toolbox/parser` とは別のパッケージにしています。Markdown を読む部品 (micromark) は大きいので、parser を使うだけの人に入らないようにするためです。
+Markdown との変換は、`@cosense-toolbox/parser` とは別のパッケージです。Markdown を読む部品 (micromark) は大きいため、parser だけを使う人の環境には入らないように分けています。
 
 <DocHeading level={2} id="mdast" title="fromMdast" />
 
-`fromMdast` は、mdast (Markdown の AST) を Cosense の AST にします。`markdownToCosenseText` と `parseFromMarkdown` も中でこれを使っていて、記法の対応はここで決まります。remark を使っているアプリなら、手元の mdast をそのまま渡せます。
+mdast (Markdown の AST) を Cosense の AST に変換する関数が `fromMdast` です。`markdownToCosenseText` と `parseFromMarkdown` も内部でこの関数を使い、記法を対応づけています。remark を使っているアプリなら、手元の mdast をそのまま渡してみてください。
 
 code:ts
  import { toCosenseText } from "@cosense-toolbox/parser/compile"
@@ -75,15 +75,15 @@ code:ts
  `$数式$` `$$数式$$` → `[$ 数式]` (下の「数式」)
  区切り線 → 空行
 
-Cosense の装飾は入れ子にできないので、装飾の中の装飾は記号を外します (装飾の中のリンクは残します)。装飾と見出しの中のインラインコードも、Cosense は装飾の中のバッククォートをコードとして読まないので、バッククォートを外した文字にします。
+Cosense の装飾は入れ子にできないので、装飾の中の装飾は記号を外します (装飾の中のリンクは残します)。装飾と見出しの中のインラインコードも、バッククォートを外した文字です。Cosense は装飾の中のバッククォートを、コードとしては読みません。
 
-ブロックの間は Cosense の書きかたに合わせます。段落どうしの間は空行にし、見出しのすぐ後と、箇条書きの前には空行を挟みません。ただし、コードブロックと表のすぐ後に、それより深い字下げの行 (箇条書きなど) が来るときは空行で区切ります。Cosense ではコードブロックと表が、後ろに続く深い字下げの行を自分の中身として読むからです。引用や項目の中で終わったコードブロックでも同じです。
+ブロックの間の空行も、Cosense の書きかたに合わせたものです。段落どうしの間は空行にし、見出しのすぐ後と、箇条書きの前には空行を挟みません。ただし、コードブロックと表のすぐ後に、それより深い字下げの行 (箇条書きなど) が来るときは空行で区切ります。Cosense ではコードブロックと表が、後ろに続く深い字下げの行を自分の中身として読むからです。引用や項目の中で終わったコードブロックも、この規則に従います。
 
-Markdown の文字は、Markdown のとおり文字のノードになります。`[ページ]` や `#タグ` を Cosense のリンクとして読み直すことはしません。ただし、Cosense の記法には逃がし (エスケープ) が無いので、`toCosenseText` で書き出したテキストを Cosense に貼ると、Cosense はそれをリンクやタグとして読みます。
+Markdown の文字は、そのまま文字のノードとして扱います。`[ページ]` や `#タグ` を Cosense のリンクとして読み直すことはありません。ただし、Cosense の記法には逃がし (エスケープ) が無いので、`toCosenseText` で書き出したテキストを Cosense に貼ると、Cosense はそれをリンクやタグとして読みます。
 
 <DocHeading level={2} id="title" title="タイトル" />
 
-Markdown の先頭が `#` の見出しなら、それがページのタイトル (1 行目) になります。先頭が見出しでなければ、タイトルは空になります。2 つ目からの `#` の見出しは `[***** ]` になります。
+Markdown の先頭が `#` の見出しなら、それがページのタイトル (1 行目) です。先頭が見出しでなければタイトルは空にし、2 つ目からの `#` の見出しは `[***** ]` に変換します。
 
 <DocHeading level={2} id="math" title="数式" />
 
@@ -91,13 +91,13 @@ Markdown の先頭が `#` の見出しなら、それがページのタイトル
  開く `$` のすぐ後が空白
  閉じる `$` のすぐ前が空白
  閉じる `$` のすぐ後が数字
-そのため、`$x^2$` は `[$ x^2]` になり、`$5と$10` や `$5 と $10` は文字のまま残ります。`$$...$$` は値段と紛れないので、いつも数式にします。
+そのため、`$x^2$` は `[$ x^2]` になり、`$5と$10` や `$5 と $10` は文字のまま残ります。`$$...$$` は値段と紛れないので、常に数式です。
 
-`$` を一切数式として読まないときは、`math: false` を渡します。`$` も `$$` も文字のまま残ります。
+`$` を一切数式として読まないときは、`math: false` を渡してください。`$` も `$$` も文字のままです。
 
 code:ts
  markdownToCosenseText("$x^2$", { math: false }) // → "\n$x^2$"
 
 <DocHeading level={2} id="position" title="位置情報" />
 
-ノードの `position` は、元になった Markdown のノードの位置を指します。段落の中の改行で分けた行のように、1 つの Markdown のノードから複数のノードを作ったときは、どれも同じ位置を持ちます。空行や箇条書きの番号のように Markdown に無いノードは、隣のノードの始まりに幅 0 で置きます。
+ノードの `position` が指すのは、元になった Markdown のノードの位置です。段落の中の改行で分けた行のように、1 つの Markdown のノードから複数のノードを作ったときは、どれも同じ位置を持ちます。空行や箇条書きの番号のように Markdown に無いノードの位置は、隣のノードの始まりで、幅は 0 です。

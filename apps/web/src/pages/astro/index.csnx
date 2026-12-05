@@ -31,7 +31,7 @@ Astro 統合
 
 <DocHeading level={2} id="install" title="インストールと設定" />
 
-Astro プロジェクトに統合を追加します。
+まずは Astro プロジェクトに統合を追加しましょう。
 
 code:sh
  bun add @cosense-toolbox/astro
@@ -55,7 +55,7 @@ code:js
 
 <DocHeading level={2} id="pages" title="ページと記事" />
 
-`src/pages` に `.csn` / `.csnx` を置くと、ファイルの場所がそのまま URL になります。レイアウトを使うページは、先頭の frontmatter で Astro の `.astro` ファイルを指定します。
+`src/pages` に `.csn` / `.csnx` を置けば、その場所がページの URL です。レイアウトを使う場合は、先頭の frontmatter に Astro の `.astro` ファイルを指定してください。
 
 `pageUrl` を省くと、`src/pages` のページへの `[リンク]` はそのページの URL を、それ以外のページ (content collection の記事など) へのリンクは `/{slug}` を指します。どちらもサイトの `base` の下の URL です。記事を `/posts/{slug}/` などのルートで出す場合は、`pageUrl` でその URL を返してください。
 
@@ -66,21 +66,21 @@ code:csnx
  このサイトについて
  本文を Cosense 記法で書きます。
 
-記事として管理する場合は、`astro:content` の glob loader で `.csn` / `.csnx` を読み込みます。記事の `title`、`slug`、`tags` などは、frontmatter と本文から得られます。
+記事として管理する場合は、`astro:content` の glob loader で `.csn` / `.csnx` を読み込みます。記事の `title`、`slug`、`tags` などの元になるのは、frontmatter と本文です。
 
 glob loader の `base` は、`src` の外 (`./content/posts` など) でもかまいません。統合はプロジェクトの下の `.csn` / `.csnx` をすべて読んでリンク先を探すので、どこに置いた記事へも `[記事のタイトル]` でリンクできます。
 
-リンクグラフは `virtual:cosense-x/graph` から参照できます。ブログの一覧、関連記事、タグページを組み立てる例は [Astro ブログの実例] にあります。
+リンクグラフの参照先は `virtual:cosense-x/graph` です。ブログの一覧、関連記事、タグページを組み立てる例は [Astro ブログの実例] にあります。
 
 <DocHeading level={2} id="links" title="リンク切れの検査" />
 
-`lint` を設定すると、ページ内の `[ページ名]` がサイトに存在するかビルド前に検査できます。`unresolvedLinks: "error"` ならリンク切れでビルドが失敗し、`warning` ならログに報告します。
+ページ内の `[ページ名]` がサイトに存在するか、ビルド前に確かめる設定が `lint` です。`unresolvedLinks: "error"` ならリンク切れでビルドが失敗し、`warning` ならログに報告が出ます。
 
-エディター上の診断と同じ判定を使います。CI でもビルドを実行すれば、ローカルと公開時の検査をそろえられます。
+判定はエディター上の診断と同じです。CI でもビルドを実行すれば、ローカルと公開時の検査をそろえられます。
 
 <DocHeading level={2} id="public-media" title="サイトに置いたファイル" />
 
-`public/` に置いた画像・動画・音声は、`[:/images/a.png]` のようにサイトの根元からのパスで書きます。種類は拡張子で決まり、`[[:/images/a.png]]` は大きい画像になります。サイトに `base` があれば、その下のパスを指します。
+`public/` に置いた画像・動画・音声は、`[:/images/a.png]` のようにサイトの根元からのパスで書いてください。種類は拡張子で決まり、`[[:/images/a.png]]` は大きい画像として表示します。サイトに `base` があれば、その下のパスです。
 
 Cosense Web では `[:/images/a.png]` もページへのリンクなので、Cosense から持ってきたページの読み方は変わりません。`publicMedia: false` を渡すと、この読み方を止められます。
 
@@ -92,9 +92,9 @@ Cosense Web では `[:/images/a.png]` もページへのリンクなので、Cos
 
 <DocHeading level={2} id="gyazo" title="Gyazo の動画" />
 
-拡張子の無い Gyazo の URL (`[https://gyazo.com/{hash}]`) は、Gyazo がそのファイルへ転送してくれる `https://gyazo.com/{hash}/raw` の画像として出します。ビルドのときに通信しません。Gyazo GIF で録画した動画は、動く gif として表示されます。
+拡張子の無い Gyazo の URL (`[https://gyazo.com/{hash}]`) は、`https://gyazo.com/{hash}/raw` の画像として出します。この URL からファイルへの転送は Gyazo の役割で、ビルド時の通信は不要です。Gyazo GIF で録画した動画も、動く gif として表示します。
 
-動画のプレーヤーで見せたい場合は、`gyazoVideo` を渡します。ビルドのときに Gyazo の oEmbed で画像か動画かを聞き、動画なら `'video'` は mp4 の `<video>` に、`'embed'` は Gyazo のプレーヤーを埋め込みます。`.mp4` のように拡張子の付いた URL は、書いたとおりに出します。
+動画のプレーヤーで見せたい場合は、`gyazoVideo` を渡してください。ビルド時に Gyazo の oEmbed で画像か動画かを確かめ、動画なら `'video'` では mp4 の `<video>`、`'embed'` では Gyazo のプレーヤーを埋め込みます。`.mp4` のように拡張子の付いた URL は、書いたとおりです。
 
 <DocHeading level={2} id="more" title="さらに詳しく" />
 
