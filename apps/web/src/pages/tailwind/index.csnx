@@ -7,7 +7,7 @@ toc:
     text: インストール
     depth: 2
   - id: modifiers
-    text: 記法ごとに調整する
+    text: 記法ごとのスタイル
     depth: 2
   - id: customize
     text: 適用範囲とカスタマイズ
@@ -34,7 +34,7 @@ code:css
 code:astro
  <article class="cosense" set:html={toHtml(page)} />
 
-<DocHeading level={2} id="modifiers" title="記法ごとに調整する" />
+<DocHeading level={2} id="modifiers" title="記法ごとのスタイル" />
 
 特定の記法だけ見た目を変えるには、`cosense-link:` など記法別の modifier の後ろに Tailwind のクラスを書きます。
 

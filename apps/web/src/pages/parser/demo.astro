@@ -15,20 +15,20 @@ const raw = import.meta.glob("../../lib/demo-*.ts", {
 const demos = [
   {
     id: "basic",
-    heading: "そのまま変換する",
+    heading: "基本の HTML 変換",
     code: raw["../../lib/demo-basic.ts"],
     document: basicHtml,
   },
   {
     id: "icons",
-    heading: "リンク先とアイコンを渡す",
+    heading: "リンク先とアイコンの設定",
     code: raw["../../lib/demo-icons.ts"],
     document: iconsHtml,
   },
 ]
 
 const fromMarkdownDemo = {
-  heading: "Markdown から読む",
+  heading: "Markdown から変換する",
   code: raw["../../lib/demo-from-markdown.ts"],
   text: fromMarkdownText,
   document: fromMarkdownHtml,
@@ -39,9 +39,9 @@ const fromMarkdownDemo = {
   title="パーサーの出力例"
   description="Cosense 記法を HTML にした結果と、その変換に使うコードを確認できます。"
   headings={[
-    { slug: "そのままHTMLに変換する", text: "そのまま変換する", depth: 2 },
-    { slug: "リンク先とアイコンを渡す", text: "リンク先とアイコンを渡す", depth: 2 },
-    { slug: "Markdownから読む", text: "Markdown から読む", depth: 2 },
+    { slug: "そのままHTMLに変換する", text: "基本の HTML 変換", depth: 2 },
+    { slug: "リンク先とアイコンを渡す", text: "リンク先とアイコンの設定", depth: 2 },
+    { slug: "Markdownから読む", text: "Markdown から変換する", depth: 2 },
   ]}
 >
   <h1>パーサーの出力例</h1>

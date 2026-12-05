@@ -45,7 +45,7 @@ export const DOC_GROUPS: DocGroup[] = [
       },
       {
         href: "/markdown/",
-        label: "Markdown から読む",
+        label: "Markdown から変換する",
         description:
           "Markdown を Cosense の記法のテキストや AST にする (@cosense-toolbox/markdown)。",
         keywords:
@@ -54,7 +54,7 @@ export const DOC_GROUPS: DocGroup[] = [
     ],
   },
   {
-    label: "表示を整える",
+    label: "表示",
     pages: [
       {
         href: "/parser/html/",
@@ -90,7 +90,7 @@ export const DOC_GROUPS: DocGroup[] = [
     ],
   },
   {
-    label: "サイトを作る",
+    label: "静的コンテンツ",
     pages: [
       {
         href: "/cosense-x/",
@@ -113,7 +113,7 @@ export const DOC_GROUPS: DocGroup[] = [
     ],
   },
   {
-    label: "エディターで書く",
+    label: "IDE",
     pages: [
       {
         href: "/vscode/",
@@ -142,7 +142,7 @@ export const DOC_GROUPS: DocGroup[] = [
     ],
   },
   {
-    label: "詳しく調べる",
+    label: "高度な使い方",
     pages: [
       {
         href: "/parser/ast/",

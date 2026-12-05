@@ -13,7 +13,7 @@ toc:
     text: 描画と変換
     depth: 2
   - id: editor
-    text: エディター連携
+    text: IDE 連携
     depth: 2
 ---
 用語集
@@ -64,7 +64,7 @@ AST
 埋め込み
  YouTube など外部サービスの動画や音声をページ内に表示することです。Cosense Toolbox では `embed` ノードとして扱います。
 
-<DocHeading level={2} id="editor" title="エディター連携" />
+<DocHeading level={2} id="editor" title="IDE 連携" />
 
 Language Server
  エディターへ補完やリンク切れの診断を渡すサーバーです。Cosense Toolbox では `@cosense-toolbox/lsp` にまとめています。

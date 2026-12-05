@@ -4,13 +4,13 @@ title: メディアと埋め込み
 description: 動画・音声・埋め込み・地図のノードと、Cosense Web に無いサービスを足す方法。
 toc:
   - id: builtin
-    text: 最初から読むもの
+    text: 標準対応のメディア
     depth: 2
   - id: ways
-    text: 足し方は 3 通り
+    text: メディア拡張の3つの方法
     depth: 2
   - id: public-media
-    text: サイトに置いたファイル
+    text: サイト内の画像・動画・音声
     depth: 2
   - id: apple-music
     text: Apple Music
@@ -19,10 +19,10 @@ toc:
     text: Instagram
     depth: 2
   - id: map
-    text: 地図を OpenStreetMap にする
+    text: OpenStreetMap の埋め込み
     depth: 2
   - id: register
-    text: Astro に登録する
+    text: Astro での拡張設定
     depth: 2
   - id: notes
     text: 注意すること
@@ -38,7 +38,7 @@ code:ts
  
  const html = toHtml(parse("動画\n[https://youtu.be/a5uQMwRMHcs]"))
 
-<DocHeading level={2} id="builtin" title="最初から読むもの" />
+<DocHeading level={2} id="builtin" title="標準対応のメディア" />
 
 Cosense Web がパースの段階で読み分けているものには、専用のノードを用意しています。
 
@@ -53,7 +53,7 @@ Cosense Web がパースの段階で読み分けているものには、専用�
 
 ノードの形は [AST と位置情報] にあります。
 
-<DocHeading level={2} id="ways" title="足し方は 3 通り" />
+<DocHeading level={2} id="ways" title="メディア拡張の3つの方法" />
 
 何として扱いたいかに合わせて、返すノードを選んでください。
 
@@ -63,7 +63,7 @@ Cosense Web がパースの段階で読み分けているものには、専用�
 
 どれも、`[...]` の中身を読む `BracketRule` で URL を見分けます。拡張のルールは既定のルールより優先です。YouTube などを横取りしないよう、対象にする URL の形を絞って書いてください。
 
-<DocHeading level={2} id="public-media" title="サイトに置いたファイル" />
+<DocHeading level={2} id="public-media" title="サイト内の画像・動画・音声" />
 
 `[a.png]` は URL ではないので、Cosense Web と同じくページへのリンクです。サイトに置いたファイルを出すには、拡張 `publicMedia` を渡し、`[:/images/a.png]` のようにサイトの根元からのパスで書きます。ファイルの種類を見分ける手がかりは、拡張子です。
 
@@ -160,7 +160,7 @@ code:ts
 `embed.js` を投稿の隣に置けば、読み込むのは投稿のあるページだけです。レイアウトに置くと、全ページで Meta の script が動きます。
 非公開や削除済みの投稿は、どの方法でも表示できません。
 
-<DocHeading level={2} id="map" title="地図を OpenStreetMap にする" />
+<DocHeading level={2} id="map" title="OpenStreetMap の埋め込み" />
 
 地図 (`location`) は、`handlers.location` で描き方を替えられます。OpenStreetMap の埋め込みに渡すのは、ズームではなく表示範囲です。そのため、ズームから範囲を計算します。
 
@@ -193,7 +193,7 @@ code:ts
 
 リンク先だけを替えたいなら、地図の Google マップの URL を作る `asMapUrl` の代わりに、自分で作った URL へのリンクを返します。
 
-<DocHeading level={2} id="register" title="Astro に登録する" />
+<DocHeading level={2} id="register" title="Astro での拡張設定" />
 
 読み方は `parseOptions`、描き方は `renderOptions` の `handlers` に渡してください。見た目の調整には、`className` に当てる CSS を使います。
 

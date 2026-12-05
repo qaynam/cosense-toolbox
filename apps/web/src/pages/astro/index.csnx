@@ -13,7 +13,7 @@ toc:
     text: リンク切れの検査
     depth: 2
   - id: public-media
-    text: サイトに置いたファイル
+    text: サイト内の画像・動画・音声
     depth: 2
   - id: assets
     text: Cosense の画像とファイル
@@ -78,7 +78,7 @@ glob loader の `base` は、`src` の外 (`./content/posts` など) でもか�
 
 判定はエディター上の診断と同じです。CI でもビルドを実行すれば、ローカルと公開時の検査をそろえられます。
 
-<DocHeading level={2} id="public-media" title="サイトに置いたファイル" />
+<DocHeading level={2} id="public-media" title="サイト内の画像・動画・音声" />
 
 `public/` に置いた画像・動画・音声は、`[:/images/a.png]` のようにサイトの根元からのパスで書いてください。種類は拡張子で決まり、`[[:/images/a.png]]` は大きい画像として表示します。サイトに `base` があれば、その下のパスです。
 

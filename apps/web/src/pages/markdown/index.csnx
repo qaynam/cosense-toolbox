@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Doc.astro
-title: Markdown から読む
+title: Markdown から変換する
 description: "@cosense-toolbox/markdown で Markdown を Cosense の記法のテキストや AST にする。"
 toc:
   - id: package
@@ -22,7 +22,7 @@ toc:
     text: 位置情報
     depth: 2
 ---
-Markdown から読む
+Markdown から変換する
 
 ChatGPT の回答や README のような Markdown を、Cosense のページに貼りたいことはないでしょうか。`@cosense-toolbox/markdown` なら、Cosense の記法のテキストや AST に変換できます。
 
@@ -34,7 +34,7 @@ code:ts
 
 <DocHeading level={2} id="package" title="@cosense-toolbox/markdown" />
 
-Markdown の文字列から読むには、`@cosense-toolbox/markdown` を使ってください。読み方は remark と同じです (CommonMark と GFM、`$...$` の数式)。
+Markdown の文字列を変換するには、`@cosense-toolbox/markdown` を使ってください。対応する記法は remark と同じです (CommonMark と GFM、`$...$` の数式)。
 
  `markdownToCosenseText(markdown, options?)` → Cosense のページに貼れる記法のテキスト。1 行目はタイトル
  `parseFromMarkdown(markdown, options?)` → Cosense の AST。`parse` の結果と同じ型なので、[HTML への変換] や [AST のヘルパー] にそのまま渡せます
@@ -61,19 +61,7 @@ code:ts
 
 <DocHeading level={2} id="mapping" title="記法の対応" />
 
- `## 見出し` → `[**** 見出し]`。`#` が 1 つ増えるごとに大きさが 1 段下がり、`#####` 以降は `[* ]`
- 箇条書き → 字下げ。入れ子は深い字下げ
- 番号付きの箇条書き → 番号を残した字下げ (` 1. `)
- タスク (`- [ ]` `- [x]`) → `☐` `☑` の印を付けた字下げ
- `**太字**` `*斜体*` `~~打ち消し~~` → `[* ]` `[/ ]` `[- ]`。ちょうど重なった装飾は `[*/ ]` のように記号をまとめます
- インラインコード → そのまま。コードの中の改行は空白にして 1 行に収めます
- `[ラベル](URL)` → `[ラベル URL]`。http でない URL (相対パスやアンカー) は、Cosense ではリンクにならないので文字だけ
- 画像 → `[画像の URL]`。リンク付きの画像は `[リンク先 画像の URL]`
- フェンス → `code:言語名`。言語名の後ろにファイル名があればファイル名、どちらも無ければ `code:text`
- 表 → `table:table`。セルの中の装飾も読みます
- 引用 → `>` の行
- `$数式$` `$$数式$$` → `[$ 数式]` (下の「数式」)
- 区切り線 → 空行
+<MarkdownNotationTable />
 
 Cosense の装飾は入れ子にできないので、装飾の中の装飾は記号を外します (装飾の中のリンクは残します)。装飾と見出しの中のインラインコードも、バッククォートを外した文字です。Cosense は装飾の中のバッククォートを、コードとしては読みません。
 
