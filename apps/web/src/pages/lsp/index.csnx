@@ -18,19 +18,20 @@ toc:
 ---
 Language Server
 
-`@cosense-toolbox/lsp` は `.csn` / `.csnx` を解析し、Language Server Protocol を通じてエディターに機能を提供します。
-記法の判定には同じリポジトリのパーサーを使うため、エディターの診断とサイトビルドで解釈がそろいます。
+`@cosense-toolbox/lsp` は `.csn` / `.csnx` を読み、Language Server Protocol を通じてエディターへ補完などの情報を渡します。
+パーサーには同じリポジトリの `@cosense-toolbox/parser` を使います。エディターとサイトビルドで記法の解釈がそろいます。
+
+単体で試すときは、インストールして標準入出力モードで起動します。
+
+code:sh
+ npm install -g @cosense-toolbox/lsp
+ csn-lsp --stdio
 
 <DocHeading level={2} id="features" title="機能" />
 
-Language Server は、semantic tokens による色付け、ページ名の補完、定義ジャンプ、リンク切れの診断を提供します。
+色付け、ページ名の補完、定義ジャンプ、リンク切れの診断を使えます。色付けには semantic tokens を使います。
 
-単体で起動する場合は標準入出力モードを使います。
-
-code:sh
- csn-lsp --stdio
-
-エディターがサーバーを起動する設定方法は [VS Code 拡張] と [Zed 拡張] をご覧ください。
+エディターから起動するには [VS Code 拡張] または [Zed 拡張] を使ってください。
 
 <DocHeading level={2} id="settings" title="エディターの設定" />
 
@@ -58,4 +59,4 @@ code:sh
 
 semantic tokens の計算・エンコード機能は `@cosense-toolbox/lsp/tokens`、補完と定義ジャンプの判定は `@cosense-toolbox/lsp/completion` から利用できます。
 
-設定項目、CLI オプション、API の全一覧は [LSP パッケージの README https://github.com/qaynam/cosense-toolbox/blob/main/packages/lsp/README.md] をご覧ください。
+設定項目、CLI オプション、API の一覧は [LSP パッケージの README https://github.com/qaynam/cosense-toolbox/blob/main/packages/lsp/README.md] にあります。

@@ -32,6 +32,12 @@ toc:
 
 動画・音声・埋め込み・地図は、外部リンクではなく専用のノードになります。Cosense Web に無いサービスも、拡張と描画のハンドラを足せば同じように埋め込めます。このページの例は、このサイト自身の設定 (`apps/web/src/lib/embed.ts`) です。
 
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ import { toHtml } from "@cosense-toolbox/parser/html"
+ 
+ const html = toHtml(parse("動画\n[https://youtu.be/a5uQMwRMHcs]"))
+
 <DocHeading level={2} id="builtin" title="最初から読むもの" />
 
 Cosense Web がパースの段階で読み分けているものは、最初から専用のノードになります。
@@ -61,7 +67,7 @@ Cosense Web がパースの段階で読み分けているものは、最初か�
 
 `[a.png]` は URL ではないので、Cosense Web と同じくページへのリンクです。サイトに置いたファイルを出すには、拡張 `publicMedia` を渡し、`[:/images/a.png]` のようにサイトの根元からのパスで書きます。種類は拡張子で決まります。
 
-[:/icons/cosense.svg]
+`[:/icons/cosense.svg]`
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"

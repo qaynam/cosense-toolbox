@@ -1,57 +1,67 @@
 ---
 layout: ../../layouts/Doc.astro
-title: Cosense Toolbox のドキュメント
-description: Cosense Toolbox の各パッケージを、目的別に探せます。
+title: Cosense Toolbox ドキュメント
+description: 目的からパッケージを選び、最初に読むページを探せます。
 toc:
+  - id: start
+    text: まず使う
+    depth: 2
   - id: choose
     text: 目的から選ぶ
     depth: 2
   - id: packages
     text: パッケージ一覧
     depth: 2
-  - id: parse-and-compile
-    text: 記法の解析と変換
-    depth: 3
-  - id: display-and-editor
-    text: 表示とエディター
-    depth: 3
-  - id: examples
-    text: 実例と開発
-    depth: 3
   - id: status
     text: 公開状況とライセンス
     depth: 2
 ---
-Cosense Toolbox のドキュメント
+Cosense Toolbox ドキュメント
 
-Cosense のページを解析・公開したり、エディターで快適に書いたりするためのツール群です。
-ヘッダの検索 (⌘K / Ctrl+K) では、パッケージ名や機能名、本文の言葉からガイドを探せます。
+Cosense のページを読み、表示し、エディターやサイトで使うための道具をまとめています。やりたいことからガイドを選んでください。
+
+まずはページを読み込んで、HTML に変換します。
+
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ import { toHtml } from "@cosense-toolbox/parser/html"
+ 
+ const page = parse("今日のメモ\n[プロジェクト] を確認する")
+ const html = toHtml(page)
+
+<DocHeading level={2} id="start" title="まず使う" />
+
+ `@cosense-toolbox/parser` を使うなら [Cosense 記法パーサー] から始めます。
+ パースや HTML 変換の使い分けを知るには、[パース] と [HTML への変換] を読んでください。
+ `.csn` / `.csnx` を Astro のサイトに組み込むなら [Astro 統合]、エディターで書くなら [VS Code 拡張] または [Zed 拡張] が入口です。
+
+用語の意味は [用語集] にまとめています。
 
 <DocHeading level={2} id="choose" title="目的から選ぶ" />
-Cosense の記法を解析して、自分のアプリで使いたい場合は [Cosense 記法パーサー] から始めてください。
-`.csn` / `.csnx` でサイトやブログを書きたい場合は、コンパイラーの [Cosense X] と、Astro を使う場合の [Astro 統合] をご覧ください。
-変換したページの見た目を整えるには [既定のスタイル] または [Tailwind CSS] を使えます。
-`.csn` / `.csnx` をエディターで書く場合は、[VS Code 拡張]、[Zed 拡張]、または [Language Server] と [TextMate 文法] を組み合わせてください。
+
+Cosense の記法を自分のアプリで読み取る場合は、[Cosense 記法パーサー] を使います。Markdown を Cosense の記法や AST に変える場合は、[Markdown から読む] をご覧ください。
+
+ページをサイトとして公開する場合は [Cosense X] と [Astro 統合] を使います。記事、タグ、リンクグラフの組み立て方は [Astro ブログの実例] にあります。
+
+エディターで `.csn` / `.csnx` を書く場合は [VS Code 拡張] または [Zed 拡張] を使います。別のエディターとつなぐときは [Language Server] と [TextMate 文法] を組み合わせます。
+
+HTML の見た目を整える場合は [既定のスタイル]、Tailwind CSS を使う場合は [Tailwind CSS] をご覧ください。
 
 <DocHeading level={2} id="packages" title="パッケージ一覧" />
-<DocHeading level={3} id="parse-and-compile" title="記法の解析と変換" />
-[Cosense 記法パーサー] (`@cosense-toolbox/parser`) は、位置情報つき AST の生成、走査、HTML や独自形式への変換を担当します。
-[Markdown から読む] (`@cosense-toolbox/markdown`) は、Markdown を Cosense の AST にします。
-[Cosense X] (`@cosense-toolbox/cosense-x`) は、Cosense 記法のページを JSX モジュールへコンパイルします。
-[Astro 統合] (`@cosense-toolbox/astro`) は、`.csn` / `.csnx` を Astro のページと content collection で使えるようにします。
 
-<DocHeading level={3} id="display-and-editor" title="表示とエディター" />
-[既定のスタイル] (`@cosense-toolbox/style`) は、パーサーが出力する HTML の既定 CSS です。
-[Tailwind CSS] (`@cosense-toolbox/tailwind`) は、Tailwind CSS から同じスタイルを使うプラグインです。
-[TextMate 文法] (`@cosense-toolbox/textmate`) は、`.csn` / `.csnx` の TextMate 文法です。
-[Language Server] (`@cosense-toolbox/lsp`) は、補完・定義ジャンプ・リンク診断を提供します。
-[VS Code 拡張] と [Zed 拡張] は、エディターでこれらを使うためのアプリです。
+`@cosense-toolbox/parser` は記法を AST にします。AST の構造は [AST と位置情報]、ノードの検索やリンク抽出は [AST のヘルパー]、独自記法の追加は [記法の拡張] をご覧ください。
 
-<DocHeading level={3} id="examples" title="実例と開発" />
-[Astro ブログの実例] では、記事・タグ・リンクグラフを組み合わせています。
+`@cosense-toolbox/markdown` は Markdown を AST や Cosense の記法に変えます。
+`@cosense-toolbox/cosense-x` は `.csn` / `.csnx` を JSX モジュールに変換します。
+`@cosense-toolbox/astro` は Astro のページと content collection で Cosense のページを扱います。
+
+`@cosense-toolbox/style` はパーサーが出力する HTML 用の CSS です。
+`@cosense-toolbox/tailwind` は Tailwind CSS から同じ見た目を適用するプラグインです。
+`@cosense-toolbox/lsp` はエディターへ補完や定義ジャンプを渡し、リンク切れを知らせます。
+`@cosense-toolbox/textmate` は `.csn` / `.csnx` の色付けに使う文法です。
 
 <DocHeading level={2} id="status" title="公開状況とライセンス" />
 
-npm に公開しているライブラリは beta です。利用前に各パッケージの README と変更履歴を確認し、必要に応じてバージョンを固定してください。
+npm に公開しているライブラリは beta です。導入前に各パッケージの README と変更履歴を確認し、必要ならバージョンを固定してください。
 
-Cosense (旧 Scrapbox) の非公式プロジェクトです。Helpfeel 社とは関係がなく、公認も受けていません。各パッケージは MIT ライセンスで公開しています。
+このプロジェクトは Cosense (旧 Scrapbox) の非公式ツールです。Helpfeel 社とは関係がなく、公認も受けていません。各パッケージは MIT ライセンスで公開しています。

@@ -1,0 +1,76 @@
+---
+layout: ../../layouts/Doc.astro
+title: 用語集
+description: Cosense Toolbox のドキュメントで使う言葉を説明します。
+toc:
+  - id: files
+    text: ページとファイル
+    depth: 2
+  - id: parsing
+    text: AST とパース
+    depth: 2
+  - id: output
+    text: 描画と変換
+    depth: 2
+  - id: editor
+    text: エディター連携
+    depth: 2
+---
+用語集
+
+このドキュメントでは、ページの読み込み、表示、エディター連携に同じ言葉を使います。初めて出てくる言葉の意味は、ここで確認できます。
+
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ 
+ const page = parse("今日のメモ\n[プロジェクト]")
+
+<DocHeading level={2} id="files" title="ページとファイル" />
+
+ページ
+ Cosense のプロジェクトにある、タイトルと本文を持つ文書です。このサイトでは、パーサーが読む入力単位も「ページ」と呼びます。
+
+Cosense 記法
+ Cosense のページで使う書き方です。`[ページ名]` のリンクや、`[* 強調]` の装飾などがあります。
+
+`.csn`
+ Cosense 記法で書いたページのファイルです。パーサーや Astro 統合が読み込みます。
+
+`.csnx`
+ `.csn` の記法に JSX コンポーネントの行を加えたファイルです。`@cosense-toolbox/cosense-x` がコンポーネントを処理します。
+
+<DocHeading level={2} id="parsing" title="AST とパース" />
+
+AST
+ 記法を種類ごとのデータに分けた構造です。`parse` が返す AST には、ページや行、リンクなどのノードが入ります。
+
+ノード
+ AST を構成する要素です。たとえば `[ページ名]` は内部リンクのノードになり、`type` で種類を判別します。
+
+パース
+ Cosense 記法を読み取り、AST に変える処理です。ページ全体を読む `parse`、1 行を読む `parseLine` などがあります。
+
+拡張
+ パーサーに独自の記法を加える仕組みです。描画時に HTML の作り方を変える拡張もあります。どちらの拡張かは、説明に `parse` または `render` を添えて区別します。
+
+<DocHeading level={2} id="output" title="描画と変換" />
+
+描画
+ AST を HTML の構造や文字列にする処理です。`toHast` は HTML の構造を返し、`toHtml` は HTML 文字列を返します。
+
+コンパイル
+ 入力を別の形式のファイルやモジュールに変える処理です。このサイトでは特に、`@cosense-toolbox/cosense-x` が `.csn` / `.csnx` から JSX モジュールを作る処理を指します。
+
+埋め込み
+ YouTube など外部サービスの動画や音声をページ内に表示することです。Cosense Toolbox では `embed` ノードとして扱います。
+
+<DocHeading level={2} id="editor" title="エディター連携" />
+
+Language Server
+ エディターへ補完やリンク切れの診断を渡すサーバーです。Cosense Toolbox では `@cosense-toolbox/lsp` に入っています。
+
+TextMate 文法
+ コードの色付けに使うパターンの定義です。`.csn` / `.csnx` の色付けを Shiki や VS Code で使えます。
+
+semantic tokens
+ Language Server がエディターへ渡す、記法の種類ごとの色付け情報です。Zed 拡張はこれを使います。

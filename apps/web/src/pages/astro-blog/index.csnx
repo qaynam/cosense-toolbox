@@ -15,15 +15,17 @@ toc:
 ---
 Astro ブログの実例
 
-`examples/astro-blog` は、`.csn` / `.csnx` で記事を書く Astro サンプルです。記事一覧、タグ、逆リンク、2 hop リンク、Cosense からのページ取得などを試せます。
-
-<DocHeading level={2} id="run" title="起動する" />
-この例はリポジトリのワークスペース外にあり、npm に公開されたパッケージを使います。ディレクトリへ移動して依存関係をインストールし、開発サーバーを起動します。
+`examples/astro-blog` は、`.csn` / `.csnx` で記事を書く Astro の例です。リポジトリを複製して、次のコマンドで起動します。
 
 code:sh
  cd examples/astro-blog
  bun install
  bun run dev
+
+記事一覧、タグ、逆リンク、2 段先のリンク、Cosense からのページ取得を試せます。
+
+<DocHeading level={2} id="run" title="起動する" />
+この例はルートのワークスペースには含まれていません。npm に公開したパッケージを使うため、`examples/astro-blog` で `bun install` を実行します。
 
 <DocHeading level={2} id="contents" title="サンプルの内容" />
 `src/content/posts/` に `.csn` の記事と、コンポーネントを使う `.csnx` の記事があります。`draft.csn` は下書きの例です。

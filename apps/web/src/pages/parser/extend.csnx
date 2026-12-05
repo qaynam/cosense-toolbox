@@ -26,6 +26,16 @@ toc:
 
 `@cosense-toolbox/parser/extensions` から拡張用の型と既製の拡張を読み込めます。拡張を使わない場合、このサブパスを import する必要はありません。
 
+表のセルでも装飾を読むには、`tableCellNotation()` を追加します。
+
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ import { tableCellNotation } from "@cosense-toolbox/parser/extensions"
+ 
+ const page = parse("表\n table:table\n [* セル]", {
+   extensions: [tableCellNotation()],
+ })
+
 <DocHeading level={2} id="kinds" title="拡張の種類" />
 
 `InlineConstruct` は行の任意の位置から始まる記法を追加します。`BracketRule` は `[...]` の中身の解釈を追加します。`Extension` はそれらをまとめ、`parse` に渡す単位です。

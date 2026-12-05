@@ -57,7 +57,11 @@ Cosense のテーマ変数 (`--page-bg` など) が使える環境では、そ�
 
 <DocHeading level={2} id="details" title="スタイルの注意点" />
 
-パーサーの既定のクラス名は Cosense Web と同じ (`.line`、`.page-link`、`.table-block` など) で、すべてのルールは `.page` 以下に限定されています。ただし、表示するページの CSS が当てるスタイルは出力にも当たります。DaisyUI や Bootstrap などの CSS フレームワークが使う `.link` のようなクラスや、`a` や `table` などの要素名で当てるスタイルです。切り離したい場合は、出力を Shadow DOM か iframe に入れてください。Tailwind CSS を使う場合は、[Tailwind CSS] のプラグインと `classPrefix` で、クラス名に接頭辞を付けて避けることもできます。
+パーサーの既定のクラス名は Cosense Web と同じです (`.line`、`.page-link`、`.table-block` など)。CSS は `.page` の内側だけに当たります。
+
+ページ全体に当たる CSS は、変換した HTML にも影響します。たとえば DaisyUI や Bootstrap の `.link`、`a`、`table` を対象にした規則です。ページ側の CSS と切り離すには、出力を Shadow DOM か iframe に入れてください。
+
+Tailwind CSS を使う場合は、パーサーの `classPrefix` とプラグインの `prefix` に同じ値を指定します。詳しくは [Tailwind CSS] をご覧ください。
 
 コードブロックに行番号を付けるには、パーサーの `codeLineNumbers()` 描画拡張と組み合わせます。詳しくは [HTML への変換] をご覧ください。
 

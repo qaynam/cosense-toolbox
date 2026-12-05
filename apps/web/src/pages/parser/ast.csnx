@@ -26,6 +26,12 @@ AST と位置情報
 
 `parse` が返す `Page` の構造と、各ノードが持つ `position` を説明します。
 
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ 
+ const page = parse("今日のメモ\n[プロジェクト] を確認する")
+ page.children[1]?.type // "line"
+
 <DocHeading level={2} id="blocks" title="ブロックの構造" />
 
 `Page` の直下には、タイトル、通常行、コードブロック、テーブルのいずれかが並びます。ブロック同士は入れ子にならず、インデントの深さは `LineBlock.indent` に数値で記録されます。

@@ -21,7 +21,7 @@ toc:
 ---
 AST のヘルパー
 
-`@cosense-toolbox/parser/utils` は、AST の走査や必要なノードの抽出に使う関数を提供します。
+`@cosense-toolbox/parser/utils` には、AST をたどり、必要なノードを取り出す関数があります。
 ここでは次のページを例にします。
 
 code:ts

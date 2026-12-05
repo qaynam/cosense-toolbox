@@ -21,7 +21,7 @@ Cosense 記法パーサー
 `@cosense-toolbox/parser` は Cosense (旧 Scrapbox) の記法を位置情報つきの AST に変換します。
 ブラウザ、Node.js、Cloudflare Workers で利用でき、DOM や Node.js API には依存しません。
 
-正規表現で文字列を探すのではなく、リンク・装飾・画像などの記法をノードとして判別します。そのため、元のテキスト上の場所を保ったまま処理できます。
+リンク、装飾、画像などの記法を種類ごとのノードに分けます。ノードには元のテキスト上の位置も残ります。
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"

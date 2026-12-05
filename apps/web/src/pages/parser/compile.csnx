@@ -17,6 +17,13 @@ toc:
 
 `@cosense-toolbox/parser/compile` は、AST をプレーンテキストや独自形式に変換します。HTML や hast を出力する場合は [HTML への変換] を使ってください。
 
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ import { toPlainText } from "@cosense-toolbox/parser/compile"
+ 
+ toPlainText(parse("今日のメモ\n[* 強調]"))
+ // → "今日のメモ\n強調"
+
 <DocHeading level={2} id="plain-text" title="toPlainText" />
 
 `toPlainText(node)` は記法を外したテキストを返します。インデント、引用、コードブロック、表の内容はテキスト表現として残します。

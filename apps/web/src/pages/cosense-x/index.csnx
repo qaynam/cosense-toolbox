@@ -27,13 +27,21 @@ Cosense X
 `@cosense-toolbox/cosense-x` は、Cosense 記法で書いた `.csn` / `.csnx` ファイルを JSX モジュールへ変換します。
 Astro ではなく React や別のビルド環境に組み込みたい場合に、コンパイラーを直接使えます。
 
+code:ts
+ import { compile } from "@cosense-toolbox/cosense-x"
+ 
+ const result = await compile("今日のメモ\n[プロジェクト]", {
+   format: "csn",
+   jsxImportSource: "react",
+ })
+
 <DocHeading level={2} id="overview" title="できること" />
 
 `.csn` は Cosense 記法だけで書くページ形式です。`.csnx` はそこにコンポーネント呼び出しを加えた形式で、Cosense 記法の本文に UI 部品を埋め込めます。
 
 コンパイル結果には JSX のほか、YAML frontmatter から得たデータと、本文から解析したタイトル・タグなどのメタデータが含まれます。
 
-内部リンクをページ一覧と照合するため、未公開ページ名が URL に出るのを避けられます。逆リンクと 2 hop リンクも計算できます。
+内部リンクをページ一覧と照合できます。未公開ページ名を URL に出さずに済みます。逆リンクと 2 段先のリンクも計算できます。
 
 <DocHeading level={2} id="quickstart" title="コンパイルする" />
 
@@ -74,7 +82,7 @@ Cosense の画面ではコンポーネント行も通常のテキストとして
 
 <DocHeading level={2} id="graph" title="リンクグラフ" />
 
-`@cosense-toolbox/cosense-x/graph` の `scanPages` で、ページ間の逆リンクと 2 hop リンクを作れます。タグもリンクとして扱います。draft ページはグラフから除かれます。
+`@cosense-toolbox/cosense-x/graph` の `scanPages` で、ページ間の逆リンクと 2 段先のリンクを作れます。タグもリンクとして扱います。`draft` のページはグラフから除きます。
 
 code:ts
  import { scanPages } from "@cosense-toolbox/cosense-x/graph"
@@ -86,7 +94,7 @@ code:ts
  
  graph.backlinks["posts/shared.csn"]
 
-Cosense からページ本文や画像を取得する API は `@cosense-toolbox/api` にあります ([api パッケージの README https://github.com/qaynam/cosense-toolbox/blob/main/packages/api/README.md])。非公開プロジェクトでは PAT が必要です。取得した非公開コンテンツを公開サイトへ含めないよう注意してください。
+Cosense からページ本文や画像を取得する API は `@cosense-toolbox/api` にあります ([api パッケージの README https://github.com/qaynam/cosense-toolbox/blob/main/packages/api/README.md])。非公開プロジェクトでは PAT が必要です。非公開のページを公開サイトへ含めないでください。
 
 <DocHeading level={2} id="packages" title="次に読む" />
 
