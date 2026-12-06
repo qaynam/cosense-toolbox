@@ -46,7 +46,6 @@ Cosense API
 
 code:ts
  import { createCosenseApi } from "@cosense-toolbox/api"
- 
  const project = createCosenseApi().project("help-jp")
  const text = await project.getPageText("Cosense")
  console.log(text)
@@ -64,7 +63,6 @@ code:sh
 
 code:ts
  import { createCosenseApi } from "@cosense-toolbox/api"
- 
  const api = createCosenseApi({ pat: process.env.COSENSE_PAT })
  const project = api.project("my-project")
  const me = await api.getMe()
@@ -184,7 +182,6 @@ code:ts
 
 code:ts
  import { PageConflictError } from "@cosense-toolbox/api"
- 
  try {
    await project.updatePage(page, lines)
  } catch (error) {
@@ -209,7 +206,6 @@ code:ts
 
 code:ts
  import { computeChanges } from "@cosense-toolbox/api"
- 
  const preview = await project.previewEdit({
    pageId: page.id,
    changes: computeChanges(page.lines, lines),
@@ -260,7 +256,6 @@ Cosense 上の画像を自分のサイトに置きたい場合は、URL の転�
 
 code:ts
  import { cosenseIconUrl, isCosenseAssetUrl } from "@cosense-toolbox/api"
- 
  const url = cosenseIconUrl("help-jp", "cosense")
  if (isCosenseAssetUrl(url)) {
    const asset = await api.fetchAsset(url)
@@ -277,7 +272,6 @@ code:ts
 
 code:ts
  import { CosenseApiError } from "@cosense-toolbox/api"
- 
  try {
    await project.getProject()
  } catch (error) {
@@ -320,7 +314,6 @@ Effect を使うアプリでは、`@cosense-toolbox/api/effect` から同じ操�
 code:ts
  import { createCosenseApi, HttpClientLive } from "@cosense-toolbox/api/effect"
  import { Effect, Option } from "effect"
- 
  const project = createCosenseApi().project("help-jp")
  const page = await Effect.runPromise(
    project.getPage("Cosense").pipe(Effect.provide(HttpClientLive)),
