@@ -15,6 +15,9 @@ toc:
   - id: editor
     text: IDE 連携
     depth: 2
+  - id: api
+    text: API とページの編集
+    depth: 2
 ---
 用語集
 
@@ -74,3 +77,23 @@ TextMate 文法
 
 semantic tokens
  Language Server がエディターへ渡す、記法の種類ごとの色付け情報です。Zed 拡張はこれを使います。
+
+<DocHeading level={2} id="api" title="API とページの編集" />
+
+PAT (Personal Access Token)
+ Cosense の API で本人として操作するための認証情報です。非公開プロジェクトの読み取りや編集に使います。
+
+commitId
+ ページをどの更新時点で読んだかを表す ID です。行の ID と組み合わせて、同時編集による上書きを防ぐために使います。
+
+競合 (コンフリクト)
+ 元のページから、自分と他の人が同じ行を別々に変更した状態です。元の文と双方の変更を合わせる処理を3-way merge と呼びます。
+
+hop
+ 関連ページでリンクを辿る段階です。1 hop は直接つながるページ、2 hop はそこからさらに辿ったページを指します。
+
+Infobox
+ 定義ページにリンクしたページから、Cosense が AI で項目の値を抜き出す機能です。定義ページには `table:infobox` または `table:cosense` の表で項目を記します。
+
+文芸的データベース
+ 定義ページにリンクしたページを行、Infobox の項目を列として表示する表です。[Cosense API] で行と列を取得できます。

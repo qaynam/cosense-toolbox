@@ -1,0 +1,327 @@
+---
+layout: ../../layouts/Doc.astro
+title: Cosense API
+description: "@cosense-toolbox/api で Cosense のページを取得・検索し、行の差分で編集します。"
+toc:
+  - id: setup
+    text: 導入と認証
+    depth: 2
+  - id: pages
+    text: ページの取得と一覧
+    depth: 2
+  - id: search
+    text: 検索と関連ページ
+    depth: 2
+  - id: history
+    text: ページの履歴
+    depth: 2
+  - id: edit
+    text: ページの作成と更新
+    depth: 2
+  - id: conflicts
+    text: 同時編集とタイトル変更
+    depth: 2
+  - id: preview
+    text: 差分の確認とページの削除
+    depth: 2
+  - id: infobox
+    text: Infobox と文芸的データベース
+    depth: 2
+  - id: assets
+    text: 画像とファイルの取得
+    depth: 2
+  - id: errors
+    text: エラーの扱い
+    depth: 2
+  - id: helpers
+    text: 行の差分とマージの関数
+    depth: 2
+  - id: effect
+    text: Effect との組み合わせ
+    depth: 2
+---
+Cosense API
+
+`@cosense-toolbox/api` は、Cosense のページをプログラムから取得・検索・編集するためのパッケージです。公開プロジェクトの読み取りには認証が要らないので、インストールしたら、まずは本文を取得してみましょう。
+
+code:ts
+ import { createCosenseApi } from "@cosense-toolbox/api"
+ const project = createCosenseApi().project("help-jp")
+ const text = await project.getPageText("Cosense")
+ console.log(text)
+
+本文はタイトルを含む文字列、ページが無い場合は `null` です。以下の例は Node.js のサーバーやスクリプトで実行する想定で、非公開プロジェクトの読み取りや編集には、次の認証設定が必要です。
+
+<DocHeading level={2} id="setup" title="導入と認証" />
+
+Node.js は 22.12.0 以降を使ってください。パッケージは次のコマンドでインストールできます。
+
+code:sh
+ npm install @cosense-toolbox/api
+
+認証が必要な操作では、Cosense の Personal Access Token (PAT) を `pat` に渡します。PAT はサーバー側の環境変数などに置き、ブラウザへ配るコードには含めないでください。
+
+code:ts
+ import { createCosenseApi } from "@cosense-toolbox/api"
+ const api = createCosenseApi({ pat: process.env.COSENSE_PAT })
+ const project = api.project("my-project")
+ const me = await api.getMe()
+ if (me.id === "") throw new Error("認証されていません")
+
+`createCosenseApi(options?)` の戻り値は `CosenseApi`、`project(name)` の戻り値は `CosenseProjectApi` です。プロジェクトに属する操作は `project` から呼び出し、名前は `project.name` で確認できます。名前が空文字、`.`、`..` なら、その場で `TypeError` を投げます。
+
+設定の型は `CosenseApiOptions` です。いずれも省略でき、`origin` と `pat` だけの型として `CosenseApiConfig` も公開しています。
+
+ `pat`: PAT。省略すると認証ヘッダーを付けません。
+ `origin`: 接続先。既定値は `https://scrapbox.io` です。末尾の `/` はあっても構いませんが、パス・クエリ・認証情報を含む URL や http(s) 以外の URL は `TypeError` になります。
+ `fetch`: 通信に使う関数。省略時は呼び出した時点の `globalThis.fetch` を使います。テスト用の応答やキャッシュを挟む場合に差し替えてください。
+
+`api.getMe()` は PAT の持ち主を表す `Me` を返します。ただし PAT が無くても失敗せず、ゲストの場合は `id` や `name` が空です。認証の確認では、成功したかだけでなく `id` も確かめましょう。`Me.pageFilters` は保存した絞り込みの配列で、各 `PageFilter` に `type` と `value` が入っています。
+
+参加プロジェクトの一覧には `api.listProjects()` を使います。戻り値は `ProjectSummary` の配列で、名前、公開状態、参加状態、人数などを持ちます。
+
+<DocHeading level={2} id="pages" title="ページの取得と一覧" />
+
+行ごとの ID や更新日時も必要なら、本文だけの `getPageText` ではなく `getPage` を使ってください。以降の例にある `project` は、導入時に用意したものです。
+
+code:ts
+ const page = await project.getPage("今日のメモ")
+ if (page !== null) {
+   console.log(page.title, page.commitId)
+   for (const line of page.lines) console.log(line.id, line.text)
+ }
+
+`getPage(title)` は `PageDetail | null` を返し、改名前のタイトルでも現在のページを取得します。存在しないページと、まだ本文が書かれていないページは `null` です。各行の `PageDetailLine` には `id`、`text`、`updated`、`userId` があり、編集時にはページの `commitId` と行の ID をそのまま使います。
+
+一覧には `listPages(options?)` を使います。戻り値の `count` は件数、`pages` は `PageSummary` の配列で、本文の代わりに説明文や画像、閲覧数などが入っています。
+
+code:ts
+ const { count, pages } = await project.listPages({
+   sort: "updated",
+   limit: 20,
+   skip: 0,
+ })
+ console.log(count, pages.map((page) => page.title))
+
+`ListPagesOptions` の `sort` は `"updated"` や `"views"` などの並び順、`limit` は取得件数、`skip` は先頭から飛ばす件数です。保存した絞り込みを使う場合は `filterType` と `filterValue` を両方渡してください。片方だけでは絞り込みを送りません。
+
+プロジェクトの設定とユーザーは、次の関数で取得できます。
+
+ `getProject()` → `ProjectDetail`。名前のほか、画像・ファイルの送り先、`gyazoTeamsName`、Infobox を使うかを表す `infobox`。
+ `listUsers()` → `ProjectUsers`。`projectId` と `users` を持ち、現在のメンバーだけでなく、抜けたメンバーも含みます。各 `UserRef` は ID と、省略可能な名前・表示名を持つ型です。
+ `markAccessed(pageId)` → `void`。ページを開いたことを記録して未読でなくします。記録に失敗しても Promise は reject しません。
+
+応答中の日時は Unix 時間の秒です。省略された項目は多くの場合 `""`、`0`、`[]` などで補われるため、型の値があることだけでは、サーバーからその値を受け取ったとは限りません。
+
+<DocHeading level={2} id="search" title="検索と関連ページ" />
+
+本文中の言葉で探すには `searchFullText(query)` を使います。結果の `SearchResult` は、見つかった件数 `count`、タイトルの完全一致の有無 `existsExactTitleMatch`、`SearchResultPage` の配列 `pages` を持ちます。
+
+code:ts
+ const result = await project.searchFullText("会議 資料")
+ for (const page of result.pages) console.log(page.title, page.lines)
+
+`pages` に入るのは pageRank 順の最初の100件だけで、続きを取得するオプションはありません。`count` が `pages.length` より大きい場合は、検索する言葉を足して絞ってください。
+
+タイトルのベクトル検索には `searchVector(query)` を使います。`VectorResult.pages` の各 `VectorResultPage` はタイトル、画像、スコア、ページが存在するかを持ち、利用できないプロジェクトでは空の結果を返します。
+
+リンクを辿って調べるときは、次の関数が使えます。
+
+ `getRelatedPages(title)` → `RelatedPages`。`links1hop` と `links2hop` に `RelatedPage` の配列、`synonyms` に同じページを指す別名のまとまり、`hiddenHeadwordsLc` に2 hop の見出しに出さないリンクを返します。1 hop にあるページは2 hop から除きます。
+ `listTitles()` → `TitleEntry` の配列。すべてのページのタイトルと、そのページから出ている `links`。リンク先には、まだ書かれていないページも含みます。
+ `exportForAi(title, options?)` → 文字列。ページとリンク先をまとめる「AI 用にエクスポート」です。`ExportForAiOptions.hop` は `1` (既定) または `2`、`search` は関連ページを絞る言葉です。`search` は前後の空白を除き、空なら絞りません。
+
+`listTitles` と `getRelatedPages` は、続きがあれば最後まで取得します。件数の上限で途中まで返すことはなく、サーバーが同じ続きの位置を繰り返したら `CosenseApiError` で止まります。
+
+<DocHeading level={2} id="history" title="ページの履歴" />
+
+履歴の取得にはタイトルではなくページの ID を使います。`listSnapshots(pageId)` は新しい順に最新100件までの `PageSnapshotEntry` を返すので、その `id` を `getSnapshot` に渡してください。
+
+code:ts
+ const page = await project.getPage("今日のメモ")
+ if (page !== null) {
+   const snapshots = await project.listSnapshots(page.id)
+   const latest = snapshots[0]
+   if (latest !== undefined) {
+     const snapshot = await project.getSnapshot(page.id, latest.id)
+     console.log(snapshot.lines.map((line) => line.text))
+   }
+ }
+
+`PageSnapshotEntry` は履歴の ID と日時、`PageSnapshot` はその時点のタイトル・日時・行の配列です。各 `SnapshotLine` に行の ID、本文、作成・更新日時、ユーザー ID が入ります。
+
+<DocHeading level={2} id="edit" title="ページの作成と更新" />
+
+新規ページは、タイトルを1行目にした文字列の配列で作成します。`createPage(lines)` が返す `CreatePageResult` には、実際に作成した `title` と `commitId` が入っています。
+
+code:ts
+ const created = await project.createPage(["今日のメモ", "会議の資料を確認する"])
+ console.log(created.title)
+
+同じタイトルのページがあれば、書き込まずに `PageExistsError` で止まります。大文字と小文字、空白と `_` は区別せず、改名前の古いタイトルは重複としません。1行目が空か空白だけの場合は、通信せず `TypeError` で reject します。
+
+重複の確認と作成のあいだに別の人が同名のページを作ると、Cosense が番号を付けたタイトルで作成する場合があります。入力したタイトルではなく、結果の `title` を使ってください。
+
+既存ページに追記する場合は、`getPage` で取得したページを元にして更新します。
+
+code:ts
+ const page = await project.getPage("今日のメモ")
+ if (page === null) throw new Error("ページが見つかりません")
+ const lines = [...page.lines.map((line) => line.text), "議事録を共有する"]
+ const result = await project.updatePage(page, lines)
+ console.log(result.commitId)
+
+`updatePage(base, lines, options?)` の `base` は `PageToUpdate` で、`id`、`title`、`commitId`、ID 付きの `lines` が必要です。戻り値の `UpdatePageResult` には更新後の `commitId`、他の人の編集も合わせた `lines`、上書きした競合の `overwritten`、タイトルが変わった場合の `titleChanged` が入ります。続けて更新するときは、行の ID が必要なので、もう一度 `getPage` で取得してください。
+
+<DocHeading level={2} id="conflicts" title="同時編集とタイトル変更" />
+
+読み取り後に他の人が編集していたら、`updatePage` は最新のページを読み直して変更を合わせます。違う行の変更は両方を残しますが、同じ行で競合したときは `UpdatePageOptions.whenConflict` に従います。
+
+ `"error"` (既定): 書き込まずに `PageConflictError` で止まります。`conflicts` は競合した行、`merged` は変更を合わせた文、`latest` は合わせた先の最新ページです。
+ `"overwrite"`: 自分の文で上書きし、自分が削除した行も消します。上書きした競合は結果の `overwritten` で確認できます。
+
+code:ts
+ import { PageConflictError } from "@cosense-toolbox/api"
+ try {
+   await project.updatePage(page, lines)
+ } catch (error) {
+   if (!(error instanceof PageConflictError)) throw error
+   console.log(error.conflicts, error.merged)
+ }
+
+競合を解いた文を用意したら、`error.latest` を元にもう一度 `updatePage` を呼んでください。更新が続いて書き込めないときは、3回試した後に `CosenseApiError` (`kind: "notFastForward"`) で止まります。`PageExistsError.page` には既存ページが入っているので、作成を追記に切り替える場合にも `updatePage` の元として使えます。
+
+タイトルは1行目の変更で変わります。同名のページがあれば Cosense が番号を付けるため、更新結果の `titleChanged.to` と `lines` の1行目で実際のタイトルを確かめましょう。他のページからのリンクも変更したい場合は、別途 `replaceLinks(from, to)` を呼びます。
+
+code:ts
+ if (result.titleChanged !== undefined) {
+   await project.replaceLinks(result.titleChanged.from, result.titleChanged.to)
+ }
+
+`replaceLinks` はプロジェクト内のリンク・ハッシュタグ・アイコンをまとめて書き換え、`{ message }` を返します。ページ自体のタイトルや別プロジェクトへのリンクは変えません。HTTP 500 では書き換え残しがあり、同じ呼び出しをやり直せます。
+
+<DocHeading level={2} id="preview" title="差分の確認とページの削除" />
+
+書き込む前に差分を確認したいときは、`computeChanges` と `previewEdit` を組み合わせます。`previewEdit` だけではページは変わらず、`submitEdit(previewId)` で確定します。
+
+code:ts
+ import { computeChanges } from "@cosense-toolbox/api"
+ const preview = await project.previewEdit({
+   pageId: page.id,
+   changes: computeChanges(page.lines, lines),
+ })
+ if (preview.pagePreview?.commitId !== page.commitId) {
+   throw new Error("ページが更新されています。読み直してください")
+ }
+ console.log(preview.pagePreview)
+ await project.submitEdit(preview.previewId)
+
+`PreviewEditBody` は `pageId` と `changes` を持ち、`pageId` を省くと新規作成です。`PreviewResponse` の `previewId`、`expireAt`、`pagePreview` で確認内容を受け取ります。`PagePreview.commitId` は差分を用意した時点の値なので、手元の値と違うまま確定すると、他の人の変更を上書きするおそれがあります。用意した変更の期限は5分です。
+
+差分の `RawChange` は、追加の `RawInsertChange` (`_insert` と ID・本文)、更新の `RawUpdateChange` (`_update` と本文)、削除の `RawDeleteChange` (`_delete`) のいずれかです。通常は `computeChanges` で作成でき、ページ全体を削除する場合だけ、`changes` に `[{ deleted: true }]` (`RawPageDelete`) を渡します。ページの削除は行の変更と混ぜず、`pageId` を指定してください。
+
+削除の確認結果は `PreviewResponse.pageDelete` で判別できます。確定後の `SubmitResponse` は `commitId` と `page` を持ち、改名時には `titleChanged`、削除時には `pageDeleted` も入ります。
+
+<DocHeading level={2} id="infobox" title="Infobox と文芸的データベース" />
+
+Infobox は、定義ページにリンクしたページから、Cosense が AI で項目の値を抜き出す機能です。`getPage` と `getRelatedPages` の結果に含まれるほか、`getInfobox(pageId)` でも取得できます。
+
+`Infobox` は、定義の表の行を持つ `infoboxDefinition`、抜き出した結果の `infoboxResult`、抜き出しを止めた定義ページの `infoboxDisableLinks` で構成されています。各 `InfoboxResult` の `title` は定義ページ名、`infobox` は項目名と値の組です。値は Cosense 記法の文字列で、改行を含むこともあります。
+
+`hallucination` は Cosense が AI の作り話と判定したか、`truncated` は長さのため末尾から抜き出せなかったかを表します。失敗の情報は省略可能な `error.code` に入り、2 hop の関連ページには抜き出した値がありません。
+
+定義ページの下に表示される表を扱うには、`getLiterateDatabase(title)` を使います。
+
+code:ts
+ const table = await project.getLiterateDatabase("レシピ")
+ if (table !== null) {
+   for (const row of table.rows) {
+     console.log(row.page.title, table.fields.map((field) => row.infobox[field] ?? ""))
+   }
+ }
+
+`LiterateDatabase.fields` は列の項目名、`rows` は `LiterateDatabaseRow` の配列です。各行は関連ページの `page` と抜き出した値の `infobox` を持ち、未抽出のページも空の値で残ります。抜き出しを止めたページと設定行 `ExcludeTitleLine` は除かれ、行の順番は1 hop の応答のままです。ページが無いか定義ページでなければ `null` を返します。
+
+抜き出しを制御する関数も用意しています。
+
+ `disableInfoboxExtraction(pageId, definitionTitle)`: その定義に沿った抜き出しを止め、変更後の `Infobox` を返します。リンクは残りますが、文芸的データベースの行からは外れます。
+ `enableInfoboxExtraction(pageId, definitionTitle)`: 抜き出しを再び有効にして、変更後の `Infobox` を返します。
+ `requestInfoboxExtraction(pageId)`: 抜き出し直すよう依頼し、`void` を返します。結果の取得には `getInfobox` を使ってください。
+
+再び有効にした後や、定義の表を `updatePage` で変更した後は、必要に応じて対象ページの `requestInfoboxExtraction` も呼びます。
+
+<DocHeading level={2} id="assets" title="画像とファイルの取得" />
+
+Cosense 上の画像を自分のサイトに置きたい場合は、URL の転送先を埋め込まず、中身を `fetchAsset` で取得してください。戻り値の `FetchedAsset` は、`Uint8Array` の `data` と、ヘッダーの値を表す `contentType` (無ければ空文字) です。
+
+code:ts
+ import { cosenseIconUrl, isCosenseAssetUrl } from "@cosense-toolbox/api"
+ const url = cosenseIconUrl("help-jp", "cosense")
+ if (isCosenseAssetUrl(url)) {
+   const asset = await api.fetchAsset(url)
+   console.log(asset.data.byteLength, asset.contentType)
+ }
+
+`cosenseIconUrl(project, user, options?)` はアイコンの URL、`isCosenseAssetUrl(url, options?)` はアップロードされた `/files/…` またはアイコンの URL かを返します。どちらも通信せず、`options` には `origin` を指定できます。別プロジェクトのアイコンを指す場合は、`user` に `/project/user` の形で渡してください。
+
+`fetchAsset` はリダイレクトを5回まで辿り、PAT は設定した `origin` にだけ送ります。http(s) 以外の URL は取得しません。[Astro 統合] では、この取得処理を使ってサイト内に画像を配置しています。
+
+<DocHeading level={2} id="errors" title="エラーの扱い" />
+
+通常の通信の失敗は `CosenseApiError` で reject します。`instanceof` で判別し、`kind`、HTTP の `status`、サーバーの `code` を確かめてください。
+
+code:ts
+ import { CosenseApiError } from "@cosense-toolbox/api"
+ try {
+   await project.getProject()
+ } catch (error) {
+   if (!(error instanceof CosenseApiError)) throw error
+   console.error(error.kind, error.status, error.code)
+ }
+
+`CosenseApiErrorKind` には次の種類があります。
+
+ `unauthorized` / `forbidden`: 認証または権限の不足。
+ `notFound`: ページやプロジェクトが無い場合、用意した変更の期限が切れた場合。
+ `tooLarge`: 要求の本文が大きすぎる場合。scrapbox.io は100 KiB を超えると拒否します。
+ `notFastForward` / `duplicateTitle`: 確定前に別の更新が入った場合、作成の準備後に同じタイトルができた場合。
+ `invalidChanges`: 既に無い行を指定するなど、変更を受け付けられない場合。
+ `rateLimited` / `serverError`: 要求過多、サーバー側の失敗。
+ `network` / `decode`: 応答を受け取れない場合、本文を読めないか形が合わない場合。
+ `invalidUrl`: ファイルの URL または転送先が http(s) ではない場合。
+ `unknown`: それ以外。`status` と `code` で確認してください。
+
+`status` が `0` なら、応答が無いか要求を送っていません。`code` は省略される場合もあります。編集時の `PageConflictError` と `PageExistsError`、引数が不正な場合の `TypeError` は別に扱ってください。
+
+`updatePage` と `createPage` は変更を分割して送らないため、大きなページでは JSON の本文が100 KiB を超えることがあります。`tooLarge` で断られた変更は書き込まれていません。
+
+<DocHeading level={2} id="helpers" title="行の差分とマージの関数" />
+
+独自の編集画面などで行の対応を調べるときは、通信しない関数も利用できます。`BaseLine` は `id` と `text` を持つ型で、取得したページの行をそのまま渡せます。
+
+ `computeChanges(base, next, newLineId?)`: ID 付きの元の行と変更後の文字列配列から、`RawChange` の配列を作成します。変更の無い行は送らず、更新行の ID は保ちます。
+ `createLineId()`: 小文字の16進数24文字の行 ID を生成します。`computeChanges` の第3引数でこの生成関数を差し替えられます。
+ `buildSegments(base, next)`: `EditSegment` の配列を返します。`KeptSegment` は `kind: "keep"` と元の `line`、`ChangedSegment` は `kind: "change"` と `updates`、`deletes`、`inserts`、挿入位置の `anchor` を持ちます。末尾の挿入位置は `"_end"` です。
+ `alignLines(base, next)`: 変更後の各行に対応する元の行を返します。追加・変更した行は `undefined` なので、元のユーザーや日時を引き継がないようにできます。
+ `mergeThreeWay(base, ours, theirs)`: 元の行、自分の変更後の文字列配列、相手の ID 付きの行を合わせ、`MergeResult` を返します。
+
+`MergeResult.merged` は合わせた文字列配列、`conflicts` は `MergeConflict` の配列です。競合の `line` は結果の配列の位置 (0始まり)、`base` は元の文、`ours` と `theirs` は双方の文で、削除側は `null` です。競合した行は自分の文を残しますが、自分が削除し相手が変更した行だけは相手の文を残します。
+
+<DocHeading level={2} id="effect" title="Effect との組み合わせ" />
+
+Effect を使うアプリでは、`@cosense-toolbox/api/effect` から同じ操作を利用できます。Promise の代わりに Effect、見つからない値には `null` の代わりに `Option` を使う入口です。
+
+code:ts
+ import { createCosenseApi, HttpClientLive } from "@cosense-toolbox/api/effect"
+ import { Effect, Option } from "effect"
+ const project = createCosenseApi().project("help-jp")
+ const page = await Effect.runPromise(
+   project.getPage("Cosense").pipe(Effect.provide(HttpClientLive)),
+ )
+ if (Option.isSome(page)) console.log(page.value.title)
+
+こちらの `createCosenseApi` は `CosenseApiConfig` を受け取り、通信は `HttpClient` サービスに任せます。通常は `HttpClientLive` を渡し、差し替える場合は `Layer.succeed(HttpClient, httpClientOf(fetch))` の形で用意してください。Promise 用の `fetch` オプションでは差し替わりません。
+
+`HttpClientShape` は `fetch(input, init)` が `Effect<Response, HttpClientError>` を返す形です。`HttpClientError` は応答前の失敗を `cause` に持ち、HTTP のエラーステータスそのものは扱いません。`httpClientOf` はこの形への変換と、Effect 中断時の要求のキャンセルを受け持ちます。
+
+API の失敗は `CosenseApiError`、更新の競合は `PageConflictError`、作成時の重複は `PageExistsError` です。それぞれのクラス名と同じ `_tag` を使って `Effect.catchTag` で処理できます。空のタイトルでの作成など、引数の不正による `TypeError` は、通常の失敗の型ではなく defect として扱います。

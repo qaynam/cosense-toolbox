@@ -32,6 +32,12 @@ export const DOC_GROUPS: DocGroup[] = [
     label: "基本",
     pages: [
       {
+        href: "/api/",
+        label: "Cosense API",
+        description: "Cosense のページを取得・検索し、行の差分で編集します。",
+        keywords: "api PAT createCosenseApi getPage updatePage Infobox 検索 認証",
+      },
+      {
         href: "/parser/",
         label: "Cosense 記法パーサー",
         description: "Cosense のページを AST に変換します。",
