@@ -19,7 +19,7 @@ toc:
 既定のスタイル
 
 `@cosense-toolbox/style` は、`@cosense-toolbox/parser` が生成する HTML に Cosense に近い見た目を適用する CSS です。
-Cosense 本体の CSS ではなく、パーサーの出力構造に合わせて作られています。
+Cosense 本体の CSS ではなく、パーサーの出力構造に合わせて作っています。
 
 <DocHeading level={2} id="install" title="インストール" />
 
@@ -29,22 +29,22 @@ code:sh
 code:ts
  import "@cosense-toolbox/style"
 
-CSS を読み込むと、`.page` 以下のタイトル、インデント、コード、表、リンクなどにスタイルが適用されます。
+CSS を読み込むだけで、`.page` 以下のタイトル、インデント、コード、表、リンクなどの見た目が整います。
 
 <DocHeading level={2} id="scope" title="適用範囲" />
 
-`toHtml(page)` の出力には `.page` のルート要素があるため、そのままスタイルが当たります。`parseLine` など1行だけを描画するときは、自分で `.page` の要素に包んでください。
+`toHtml(page)` の出力はルート要素が `.page` なので、スタイルを当てるために手を加える必要はありません。`parseLine` など1行だけを描画するときは、自分で `.page` の要素に包んでください。
 
 code:html
  <div class="page">
    <!-- toHtml(parseLine("[* 強調]")) の出力 -->
  </div>
 
-Tailwind CSS を使うプロジェクトでは、CSS を直接読み込む代わりに [Tailwind CSS] のプラグインを使えます。
+Tailwind CSS を使うプロジェクトなら、CSS を直接読み込む代わりに [Tailwind CSS] のプラグインを使う方法もあります。
 
 <DocHeading level={2} id="theme" title="色と寸法を変える" />
 
-`--cosense-*` の CSS 変数を上書きすると、色や文字サイズを調整できます。
+色や文字サイズを変えるには、`--cosense-*` の CSS 変数を上書きしてください。
 
 code:css
  :root {
@@ -53,12 +53,16 @@ code:css
    --cosense-font-size: 16px;
  }
 
-Cosense のテーマ変数 (`--page-bg` など) が使える環境では、それらを fallback として参照します。明示的に `--cosense-*` を指定すると、その値が優先されます。
+Cosense のテーマ変数 (`--page-bg` など) が使える環境では、それらを fallback として参照します。明示的に `--cosense-*` を指定した場合は、その値が優先です。
 
 <DocHeading level={2} id="details" title="スタイルの注意点" />
 
-パーサーの既定のクラス名は Cosense Web と同じ (`.line`、`.page-link`、`.table-block` など) で、すべてのルールは `.page` 以下に限定されています。ただし、表示するページの CSS が当てるスタイルは出力にも当たります。DaisyUI や Bootstrap などの CSS フレームワークが使う `.link` のようなクラスや、`a` や `table` などの要素名で当てるスタイルです。切り離したい場合は、出力を Shadow DOM か iframe に入れてください。Tailwind CSS を使う場合は、[Tailwind CSS] のプラグインと `classPrefix` で、クラス名に接頭辞を付けて避けることもできます。
+パーサーの既定のクラス名は Cosense Web と同じです (`.line`、`.page-link`、`.table-block` など)。CSS は `.page` の内側だけに当たります。
 
-コードブロックに行番号を付けるには、パーサーの `codeLineNumbers()` 描画拡張と組み合わせます。詳しくは [HTML への変換] をご覧ください。
+ページ全体に当たる CSS は、変換した HTML にも影響します。たとえば DaisyUI や Bootstrap の `.link`、`a`、`table` を対象にした規則です。ページ側の CSS と切り離すには、出力を Shadow DOM か iframe に入れてください。
+
+Tailwind CSS を使う場合は、パーサーの `classPrefix` とプラグインの `prefix` に同じ値を指定します。詳しくは [Tailwind CSS] をご覧ください。
+
+コードブロックの行番号には、パーサーの `codeLineNumbers()` 描画拡張を組み合わせてください。詳しい使い方は [HTML への変換] にあります。
 
 CSS 変数の一覧は [style パッケージの README https://github.com/qaynam/cosense-toolbox/blob/main/packages/style/README.md] にあります。

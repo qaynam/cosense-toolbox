@@ -4,13 +4,13 @@ title: メディアと埋め込み
 description: 動画・音声・埋め込み・地図のノードと、Cosense Web に無いサービスを足す方法。
 toc:
   - id: builtin
-    text: 最初から読むもの
+    text: 標準対応のメディア
     depth: 2
   - id: ways
-    text: 足し方は 3 通り
+    text: メディア拡張の3つの方法
     depth: 2
   - id: public-media
-    text: サイトに置いたファイル
+    text: サイト内の画像・動画・音声
     depth: 2
   - id: apple-music
     text: Apple Music
@@ -19,10 +19,10 @@ toc:
     text: Instagram
     depth: 2
   - id: map
-    text: 地図を OpenStreetMap にする
+    text: OpenStreetMap の埋め込み
     depth: 2
   - id: register
-    text: Astro に登録する
+    text: Astro での拡張設定
     depth: 2
   - id: notes
     text: 注意すること
@@ -30,38 +30,44 @@ toc:
 ---
 メディアと埋め込み
 
-動画・音声・埋め込み・地図は、外部リンクではなく専用のノードになります。Cosense Web に無いサービスも、拡張と描画のハンドラを足せば同じように埋め込めます。このページの例は、このサイト自身の設定 (`apps/web/src/lib/embed.ts`) です。
+動画・音声・埋め込み・地図には、外部リンクと区別して専用のノードを使います。Cosense Web に無いサービスも、拡張と描画のハンドラを足せば同じように埋め込めます。このページの例は、このサイト自身の設定 (`apps/web/src/lib/embed.ts`) です。
 
-<DocHeading level={2} id="builtin" title="最初から読むもの" />
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ import { toHtml } from "@cosense-toolbox/parser/html"
+ 
+ const html = toHtml(parse("動画\n[https://youtu.be/a5uQMwRMHcs]"))
 
-Cosense Web がパースの段階で読み分けているものは、最初から専用のノードになります。
+<DocHeading level={2} id="builtin" title="標準対応のメディア" />
 
- `video`: `[https://…/a.mp4]` (mp4 / webm / mov)。`<video>` になります
- `audio`: `[https://…/a.mp3]` (wav / mp3 / weba / ogg / aac)。`<audio>` になります
- `embed`: YouTube / Vimeo / Spotify / anchor.fm。サービスのプレーヤーの `<iframe>` になります
- `location`: `[N35.68,E139.76,Z15]`。既定では Google マップへのリンクになります
+Cosense Web がパースの段階で読み分けているものには、専用のノードを用意しています。
 
-たとえば YouTube の URL は、拡張も設定も無しで、このようにプレーヤーになります。
+ `video`: `[https://…/a.mp4]` (mp4 / webm / mov)。描画は `<video>`
+ `audio`: `[https://…/a.mp3]` (wav / mp3 / weba / ogg / aac)。描画は `<audio>`
+ `embed`: YouTube / Vimeo / Spotify / anchor.fm。描画はサービスのプレーヤーの `<iframe>`
+ `location`: `[N35.68,E139.76,Z15]`。既定の描画は Google マップへのリンク
+
+たとえば YouTube の URL は、拡張も設定も無しで、このようにプレーヤーを表示できます。
 
 [https://youtu.be/a5uQMwRMHcs]
 
 ノードの形は [AST と位置情報] にあります。
 
-<DocHeading level={2} id="ways" title="足し方は 3 通り" />
+<DocHeading level={2} id="ways" title="メディア拡張の3つの方法" />
 
-何として扱いたいかで、返すノードを選びます。
+何として扱いたいかに合わせて、返すノードを選んでください。
 
  中身が動画・音声のファイル (拡張子の無い自前の配信 URL など) → `video` / `audio` を返すだけ。描画は既定のままでよい
  サービスのプレーヤー → 独自の `provider` の `embed` を返し、`handlers.embed` で描く
  どれでもないもの (3D モデルなど) → ノードの型から足す ([記法の拡張] の独自ノード型)
 
-どれも、`[...]` の中身を読む `BracketRule` で URL を見分けます。拡張のルールは既定のルールより先に試されるので、YouTube などを横取りしないよう、URL の形は狭く書きます。
+どれも、`[...]` の中身を読む `BracketRule` で URL を見分けます。拡張のルールは既定のルールより優先です。YouTube などを横取りしないよう、対象にする URL の形を絞って書いてください。
 
-<DocHeading level={2} id="public-media" title="サイトに置いたファイル" />
+<DocHeading level={2} id="public-media" title="サイト内の画像・動画・音声" />
 
-`[a.png]` は URL ではないので、Cosense Web と同じくページへのリンクです。サイトに置いたファイルを出すには、拡張 `publicMedia` を渡し、`[:/images/a.png]` のようにサイトの根元からのパスで書きます。種類は拡張子で決まります。
+`[a.png]` は URL ではないので、Cosense Web と同じくページへのリンクです。サイトに置いたファイルを出すには、拡張 `publicMedia` を渡し、`[:/images/a.png]` のようにサイトの根元からのパスで書きます。ファイルの種類を見分ける手がかりは、拡張子です。
 
-[:/icons/cosense.svg]
+`[:/icons/cosense.svg]`
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"
@@ -69,11 +75,11 @@ code:ts
  
  const page = parse(text, { extensions: [publicMedia({ base: "/docs" })] })
 
-Astro 統合はこの拡張を既定で有効にし、サイトの `base` を付けます。エディタの Language Server も、ページの上のディレクトリに `public/` があれば同じように読みます。
+Astro 統合はこの拡張を既定で有効にし、サイトの `base` を付けます。ページの上のディレクトリに `public/` があれば、エディタの Language Server も同じ読み方です。
 
 <DocHeading level={2} id="apple-music" title="Apple Music" />
 
-Apple Music は `music.apple.com` を `embed.music.apple.com` に替えた URL を `<iframe>` に入れれば再生できます。読むときは独自の `provider` の `embed` にします。
+Apple Music の再生に使うのは、`music.apple.com` を `embed.music.apple.com` に替えた URL です。これを `<iframe>` に入れ、読み込み時は独自の `provider` の `embed` として扱います。
 
 [https://music.apple.com/jp/song/%E3%82%A4%E3%83%B3-%E3%83%9E%E3%82%A4-%E3%83%A9%E3%82%A4%E3%83%95-2009-remaster/1441164829]
 
@@ -92,7 +98,7 @@ code:ts
    ],
  })
 
-描くときは、足した `provider` だけを引き受け、ほかは `defaultHastHandlers.embed` に任せます。YouTube などの既定の描画をそのまま使えます。
+描画時は、追加した `provider` だけを引き受け、ほかは `defaultHastHandlers.embed` に任せてください。これで YouTube などの既定の描画もそのまま使えます。
 
 code:ts
  import { defaultHastHandlers, type HastHandlers } from "@cosense-toolbox/parser/html"
@@ -112,7 +118,7 @@ code:ts
    }
  }
 
-ハンドラの外で要素を組み立てる関数には、戻り値の型 `HastContent` を書きます。書かないと `type: "element"` が文字列と推論され、型が合いません。
+ハンドラの外で要素を組み立てる関数には、戻り値の型として `HastContent` が必要です。書かないと `type: "element"` が文字列と推論され、型が合いません。
 
 <DocHeading level={2} id="instagram" title="Instagram" />
 
@@ -151,12 +157,12 @@ code:ts
    },
  ]
 
-`embed.js` を投稿の隣に置くと、投稿のあるページでだけ読み込まれます。レイアウトに置くと、全ページで Meta の script が動きます。
-非公開や削除された投稿は、どの方法でも表示されません。
+`embed.js` を投稿の隣に置けば、読み込むのは投稿のあるページだけです。レイアウトに置くと、全ページで Meta の script が動きます。
+非公開や削除済みの投稿は、どの方法でも表示できません。
 
-<DocHeading level={2} id="map" title="地図を OpenStreetMap にする" />
+<DocHeading level={2} id="map" title="OpenStreetMap の埋め込み" />
 
-地図 (`location`) は、`handlers.location` で描き方を替えられます。OpenStreetMap の埋め込みはズームではなく表示する範囲を取るので、ズームから範囲を計算します。
+地図 (`location`) は、`handlers.location` で描き方を替えられます。OpenStreetMap の埋め込みに渡すのは、ズームではなく表示範囲です。そのため、ズームから範囲を計算します。
 
 [N35.6812,E139.7671,Z16 東京駅]
 
@@ -187,9 +193,9 @@ code:ts
 
 リンク先だけを替えたいなら、地図の Google マップの URL を作る `asMapUrl` の代わりに、自分で作った URL へのリンクを返します。
 
-<DocHeading level={2} id="register" title="Astro に登録する" />
+<DocHeading level={2} id="register" title="Astro での拡張設定" />
 
-読み方は `parseOptions` に、描き方は `renderOptions` の `handlers` に渡します。見た目は `className` に CSS を当てます。
+読み方は `parseOptions`、描き方は `renderOptions` の `handlers` に渡してください。見た目の調整には、`className` に当てる CSS を使います。
 
 code:astro.config.mjs
  import cosense from "@cosense-toolbox/astro"
@@ -206,10 +212,10 @@ code:astro.config.mjs
    ],
  })
 
-`toHtml` を直接使う場合も同じで、`parse` に拡張を、`toHtml` に `handlers` を渡します。
+`toHtml` を直接使う場合も、`parse` に拡張、`toHtml` に `handlers` という同じ組み合わせです。
 
 <DocHeading level={2} id="notes" title="注意すること" />
 
- 表のセルの中では、Cosense Web と同じく書いたままの文字に戻ります。セルでも出したいなら、拡張に `keepInTableCell` を足します
+ 表のセルの中では、Cosense Web と同じく書いたままの文字に戻ります。セルでも出したいなら、拡張に `keepInTableCell` を追加してください
  エディタの Language Server は、サイトの拡張を読みません。エディタでは外部リンクの色のままですが、表示とビルドには影響しません
- 外部のプレーヤーや script を読み込むので、サイトに CSP を設定しているなら、そのドメインを許可します
+ 外部のプレーヤーや script を読み込むので、サイトに CSP を設定しているなら、そのドメインの許可が必要です

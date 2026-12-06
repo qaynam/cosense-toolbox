@@ -1,42 +1,24 @@
 ---
 layout: ../../layouts/Doc.astro
 title: Zed 拡張
-description: Zed で .csn / .csnx を semantic tokens により色分けする方法。
+description: Zed で .csn / .csnx の色付け、補完、定義ジャンプ、リンク診断を使う方法。
 toc:
-  - id: overview
-    text: 仕組み
-    depth: 2
   - id: install
-    text: 開発版をインストールする
+    text: 拡張を入れる
     depth: 2
   - id: settings
-    text: 必須設定
+    text: 色付けを有効にする
     depth: 2
-  - id: limitations
-    text: 対応状況
+  - id: diagnostics
+    text: リンク切れを調べる
+    depth: 2
+  - id: development
+    text: 開発版を試す
     depth: 2
 ---
 Zed 拡張
 
-Cosense Toolbox の Zed 拡張は、`.csn` / `.csnx` の色付けを Language Server の semantic tokens で行います。
-
-<DocHeading level={2} id="overview" title="仕組み" />
-
-記法の判定には `@cosense-toolbox/parser` を使うため、TextMate の正規表現だけで色を付ける場合より Cosense の解析結果に近づきます。
-
-<DocHeading level={2} id="install" title="開発版をインストールする" />
-
-まず、リポジトリのルートから Language Server をビルドします。
-
-code:sh
- bun install
- bun run --filter '@cosense-toolbox/lsp' build
-
-Zed で `zed: install dev extension` を実行し、`apps/zed-cosense` を選びます。Rust と `wasm32-wasip1` ターゲットが必要です。
-
-<DocHeading level={2} id="settings" title="必須設定" />
-
-Zed は semantic tokens が既定で無効です。`settings.json` で `.csn` / `.csnx` の両方に有効化し、保存時に行末の空白を削除しないよう設定してください。Cosense では空白だけの行がコードブロックや表の一部になる場合があります。
+Cosense 拡張を入れると、Zed で `.csn` / `.csnx` の色付け、ページ名の補完、定義ジャンプ、リンク切れの診断を使えます。色付けには、言語ごとの semantic tokens の設定が必要です。
 
 code:jsonc
  {
@@ -52,6 +34,26 @@ code:jsonc
    }
  }
 
-<DocHeading level={2} id="limitations" title="対応状況" />
+<DocHeading level={2} id="install" title="拡張を入れる" />
 
-補完と定義ジャンプは未対応です。サーバー設定や色の変更方法は [Zed 拡張の README https://github.com/qaynam/cosense-toolbox/blob/main/apps/zed-cosense/README.md] をご覧ください。
+Zed の拡張画面 (`cmd-shift-x` または `ctrl-shift-x`) を開き、「Cosense」を検索して入れてください。`@cosense-toolbox/lsp` は拡張が自動で用意するので、別途インストールする必要はありません。
+
+<DocHeading level={2} id="settings" title="色付けを有効にする" />
+
+上の設定を `settings.json` に追加しましょう。Zed では semantic tokens が初期状態で無効です。`"full"` にすると、パーサーの結果に沿って記法に色が付きます。
+
+`remove_trailing_whitespace_on_save` は `false` にしてください。Cosense では空白だけの行がコードブロックや表の一部になることがあり、保存時に空白を消すとブロックの区切りが変わります。
+
+<DocHeading level={2} id="diagnostics" title="リンク切れを調べる" />
+
+拡張は存在しないページへのリンクを診断します。`[ページ名]` からファイルへの移動も可能です。診断の強さや対象ディレクトリは [Language Server] の設定で変えてください。
+
+<DocHeading level={2} id="development" title="開発版を試す" />
+
+拡張のコードを試す場合は、まずリポジトリのルートで Language Server をビルドしてください。
+
+code:sh
+ bun install
+ bun run --filter '@cosense-toolbox/lsp' build
+
+次に Zed で `zed: install dev extension` を実行し、`apps/zed-cosense` を選びましょう。Rust と `wasm32-wasip2` ターゲットが必要です。サーバー設定や色の変更方法は [Zed 拡張の README https://github.com/qaynam/cosense-toolbox/blob/main/apps/zed-cosense/README.md] にあります。
