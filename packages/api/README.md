@@ -32,6 +32,9 @@ Cosense (旧 Scrapbox) の API を呼びます。ページの中身や本文を�
 - `searchFullText` は pageRank の順に最初の 100 件だけを返し、結果の `count` は見つかったページの数 (`pages` の数より多いことがある) であることを、README と doc に書いた。動きは変えていない。
 - Promise の入口で、Cloudflare Workers (workerd) が、`catch` した失敗も未処理の reject として報告していたのを直した。
 - effect の入口の `httpClientOf` で、effect を中断すると (`Effect.timeout` など)、送っている要求も止めるようにした。これまでは中断しても fetch が続いていた。
+- `listPages` のページ (`PageSummary`) に、最後に書き換えた人 (`lastUpdateUser`) と、ページを書いた人 (`users`) を入れた。どちらも id だけ。これまでは応答にあっても捨てていた。`users` には作った人 (`user`) が入っていないことがあるので、自分が書いたページを探すなら `user` と `lastUpdateUser` も見る。
+- `getPage` のページの行 (`PageDetailLine`) に、行を作った日時 (`created`) を入れた。
+- `PageSummary` と `PageDetail` の `accessed` の説明を直した。自分ではなく、誰かが最後に開いた日時 (ログインせずに読んでも入っている)。これまでの「`updated > accessed` なら未読」は誤りだった。あわせて、`PageDetail` の `users` に作った人が入っているとしていた説明も直した。動きは変えていない。
 
 ### 0.1.0-beta.10 の変更
 
@@ -121,7 +124,7 @@ try {
 | :-------------------------------------------------- | :---------------------------------------------------------------------------------------- |
 | `getProject()`                                      | プロジェクトの設定 (画像やファイルの送り先など)                                           |
 | `listUsers()`                                       | ページを書いた人として出てくる人全員 (今のメンバーと、抜けたメンバー)                     |
-| `listPages(options?)`                               | ページの一覧と件数。`sort` / `limit` / `skip` と、保存した絞り込みを渡せる                |
+| `listPages(options?)`                               | ページの一覧と件数 (書いた人の id を含む)。`sort` / `limit` / `skip` と絞り込みを渡せる   |
 | `getPage(title)`                                    | ページの中身 (行ごとの id や書いた人を含む)。無ければ `null`                              |
 | `getPageText(title)`                                | ページの本文のテキスト。無ければ `null`                                                   |
 | `getRelatedPages(title)`                            | 関連ページ (1 hop と 2 hop)                                                               |
