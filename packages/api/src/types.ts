@@ -62,14 +62,22 @@ export interface PageSummary {
   readonly title: string
   readonly image: string | null
   readonly descriptions: readonly string[]
+  /** 作った人。id しか入っていないので、名前は `listUsers` で引く */
   readonly user?: UserRef | null
+  /** 最後に書き換えた人。これも id だけ */
+  readonly lastUpdateUser?: UserRef | null
+  /**
+   * このページを書いた人。これも id だけ。作った人 (`user`) や、行を書いた人が全員入っているとは
+   * 限らないので、自分が書いたページを探すなら `user` と `lastUpdateUser` も見る
+   */
+  readonly users: readonly UserRef[]
   readonly linked: number
   readonly views: number
   readonly linesCount: number
   readonly charsCount: number
   readonly created: number
   readonly updated: number
-  /** 自分が最後に開いた日時。開いたことが無ければ `0`。`updated > accessed` なら未読 */
+  /** 誰かが最後に開いた日時。自分が開いた日時ではないので、自分にとって未読かはこれでは分からない */
   readonly accessed: number
   /** ピン留めの並び順。`0` ならピン留めしていない */
   readonly pin: number
@@ -78,6 +86,8 @@ export interface PageSummary {
 export interface PageDetailLine {
   readonly id: string
   readonly text: string
+  /** 行を作った日時。応答に無ければ `0` */
+  readonly created: number
   /** 最後に書き換えた日時。応答に無ければ `0` */
   readonly updated: number
   /** 最後に書き換えた人の id。応答に無ければ `""` */
@@ -128,7 +138,7 @@ export interface PageDetail extends Infobox {
   readonly lines: readonly PageDetailLine[]
   readonly created: number
   readonly updated: number
-  /** 自分が最後に開いた日時。開いたことが無ければ `0` */
+  /** 誰かが最後に開いた日時。自分が開いた日時ではない */
   readonly accessed: number
   readonly views: number
   readonly linked: number
@@ -139,10 +149,14 @@ export interface PageDetail extends Infobox {
   readonly pageRank: number
   /** 残っている履歴の数 (Cosense Web の「ページ履歴」) */
   readonly snapshotCount: number
-  /** 作った人。id しか入っていないので、名前は `projectUsers` で引く */
+  /** 作った人。id しか入っていないので、名前は `listUsers` で引く */
   readonly user?: UserRef | null
+  /** 最後に書き換えた人。これも id だけ */
   readonly lastUpdateUser?: UserRef | null
-  /** 書き換えたことのある人全員 (作った人も含む)。これも id だけ */
+  /**
+   * このページを書いた人。これも id だけ。作った人 (`user`) や、行を書いた人が全員入っているとは
+   * 限らない。無ければ省く
+   */
   readonly users?: readonly UserRef[]
 }
 

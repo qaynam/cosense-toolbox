@@ -91,7 +91,7 @@ code:ts
    for (const line of page.lines) console.log(line.id, line.text)
  }
 
-`getPage(title)` は `PageDetail | null` を返し、改名前のタイトルでも現在のページを取得します。存在しないページと、まだ本文が書かれていないページは `null` です。各行の `PageDetailLine` には `id`、`text`、`updated`、`userId` があり、編集時にはページの `commitId` と行の ID をそのまま使います。
+`getPage(title)` は `PageDetail | null` を返し、改名前のタイトルでも現在のページを取得します。存在しないページと、まだ本文が書かれていないページは `null` です。各行の `PageDetailLine` には `id`、`text`、`created`、`updated`、`userId` があり、編集時にはページの `commitId` と行の ID をそのまま使います。
 
 一覧には `listPages(options?)` を使います。戻り値の `count` は件数、`pages` は `PageSummary` の配列で、本文の代わりに説明文や画像、閲覧数などが入っています。
 
@@ -104,6 +104,15 @@ code:ts
  console.log(count, pages.map((page) => page.title))
 
 `ListPagesOptions` の `sort` は `"updated"` や `"views"` などの並び順、`limit` は取得件数、`skip` は先頭から飛ばす件数です。保存した絞り込みを使う場合は `filterType` と `filterValue` を両方渡してください。片方だけでは絞り込みを送りません。
+
+各ページには、作成者の `user`、最後に更新した人の `lastUpdateUser`、ページを書いた人の `users` が ID だけで入っています。名前は `listUsers()` で引いてください。`users` には作成者が入っていないことがあるため、自分が書いたページを探すときは `user` と `lastUpdateUser` も確かめます。
+
+code:ts
+ const mine = pages.filter((page) =>
+   [page.user, page.lastUpdateUser, ...page.users].some((user) => user?.id === me.id),
+ )
+
+`accessed` は誰かが最後にページを開いた日時で、自分が開いた日時ではありません。自分にとって未読かどうかは、この値では判断できません。
 
 プロジェクトの設定とユーザーは、次の関数で取得できます。
 

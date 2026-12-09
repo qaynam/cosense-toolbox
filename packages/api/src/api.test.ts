@@ -236,6 +236,50 @@ describe("読み取り", () => {
     )
   })
 
+  it("listPages() のページは、無い項目を 0 や空にして返す", async () => {
+    const { layer } = testHttpClient(() => json({ count: 1, pages: [{ id: "a", title: "A" }] }))
+    const result = await run(myproject.listPages(), layer)
+    expect(result.pages).toEqual([
+      {
+        id: "a",
+        title: "A",
+        image: null,
+        descriptions: [],
+        users: [],
+        linked: 0,
+        views: 0,
+        linesCount: 0,
+        charsCount: 0,
+        created: 0,
+        updated: 0,
+        accessed: 0,
+        pin: 0,
+      },
+    ])
+  })
+
+  it("listPages() のページは、書き換えたことのある人と、最後に書き換えた人を id で返す", async () => {
+    const { layer } = testHttpClient(() =>
+      json({
+        count: 1,
+        pages: [
+          {
+            id: "a",
+            user: { id: "u1" },
+            lastUpdateUser: { id: "u2" },
+            users: [{ id: "u2" }, { id: "u3" }],
+          },
+        ],
+      }),
+    )
+    const result = await run(myproject.listPages(), layer)
+    expect(result.pages[0]).toMatchObject({
+      user: { id: "u1" },
+      lastUpdateUser: { id: "u2" },
+      users: [{ id: "u2" }, { id: "u3" }],
+    })
+  })
+
   it("listPages() の絞り込みは、filterType と filterValue の両方があるときだけ送る", async () => {
     const { layer, calls } = testHttpClient(() => json({}))
     await run(myproject.listPages({ filterType: "icon" }), layer)
@@ -262,7 +306,7 @@ describe("getPage", () => {
         id: "page1",
         title: "My Page",
         commitId: "commit1",
-        lines: [{ id: "line1", text: "hello", updated: 0, userId: "" }],
+        lines: [{ id: "line1", text: "hello", created: 0, updated: 0, userId: "" }],
         created: 0,
         updated: 1700000000,
         accessed: 0,
@@ -281,6 +325,23 @@ describe("getPage", () => {
     expect(calls[0]?.url).toBe(
       "https://scrapbox.io/api/pages/v2/myproject/My_Page/?followRename=true",
     )
+  })
+
+  it("行ごとに、作った日時と、最後に書き換えた日時と人を返す", async () => {
+    const { layer } = testHttpClient(() =>
+      json({
+        id: "page1",
+        title: "My Page",
+        persistent: true,
+        lines: [
+          { id: "line1", text: "My Page", created: 1700000000, updated: 1700000500, userId: "u1" },
+        ],
+      }),
+    )
+    const page = await run(myproject.getPage("My Page"), layer)
+    expect(Option.getOrThrow(page).lines).toEqual([
+      { id: "line1", text: "My Page", created: 1700000000, updated: 1700000500, userId: "u1" },
+    ])
   })
 
   it("Infobox の定義と、本文から抜き出した値と、抜き出しを止めた定義ページを返す", async () => {
