@@ -18,10 +18,10 @@ toc:
 ---
 Cosense 記法パーサー
 
-`@cosense-toolbox/parser` は Cosense (旧 Scrapbox) の記法を位置情報つきの AST に変換します。
+`@cosense-toolbox/parser` は、Cosense (旧 Scrapbox) の記法を位置情報つきの AST に変換するパッケージです。
 ブラウザ、Node.js、Cloudflare Workers で利用でき、DOM や Node.js API には依存しません。
 
-正規表現で文字列を探すのではなく、リンク・装飾・画像などの記法をノードとして判別します。そのため、元のテキスト上の場所を保ったまま処理できます。
+リンク、装飾、画像などの記法は、種類ごとのノードに分かれます。元のテキスト上の位置も残るので、ノードからその位置をたどれるわけです。
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"
@@ -40,18 +40,18 @@ code:ts
 <DocHeading level={2} id="quickstart" title="クイックスタート" />
 code:sh
  npm install @cosense-toolbox/parser
-必要な機能だけサブパスから読み込めます。HTML 表示の既定 CSS は別パッケージの `@cosense-toolbox/style` で提供しています ([既定のスタイル])。
+サブパスから、必要な機能だけを読み込んでください。HTML 表示の既定 CSS は、別パッケージの `@cosense-toolbox/style` にあります ([既定のスタイル])。
 
 <DocHeading level={2} id="features" title="特徴" />
-ノードにはソース上の行・列・文字オフセットが含まれます。AST はメソッドを持たないオブジェクトなので、JSON にして保存したり別スレッドへ送ったりできます。
-AST の走査、リンク抽出、HTML 変換、独自形式への変換は別のサブパスに分かれています。使わない機能はバンドルに含めずに済みます。
-記法や独自ノードを追加でき、追加したノードの型は TypeScript の走査・描画にも反映されます。
+ノードが持つ位置情報は、ソース上の行・列・文字オフセットです。AST はメソッドを持たないオブジェクトなので、JSON にして保存したり別スレッドへ送ったりできます。
+AST の走査、リンク抽出、HTML 変換、独自形式への変換は別のサブパスに分かれています。使わない機能をバンドルに含める必要はありません。
+記法や独自ノードも追加でき、TypeScript ではその型を使って走査・描画できます。
 
 <DocHeading level={2} id="choose" title="使う API を選ぶ" />
 `@cosense-toolbox/parser` は、ページ全体や1行の記法を AST に変換します。具体的な関数の使い分けは [パース] をご覧ください。
-`@cosense-toolbox/parser/utils` は AST の検索・走査・リンク抽出、`@cosense-toolbox/parser/html` は HTML / hast への変換を担当します。Markdown から読むときは、別パッケージの [Markdown から読む] (`@cosense-toolbox/markdown`) を使います。
+AST の検索・走査・リンク抽出は `@cosense-toolbox/parser/utils`、HTML / hast への変換は `@cosense-toolbox/parser/html` の役割です。Markdown から変換するときは、別パッケージの [Markdown から変換する] (`@cosense-toolbox/markdown`) を使ってください。
 `@cosense-toolbox/parser/compile` はプレーンテキストや独自形式への変換、`@cosense-toolbox/parser/extensions` はパーサーへの記法追加に使います。
-`@cosense-toolbox/parser/schema` の `isPage` は、外部から受け取った値が AST の形かどうかを検証します。
+外部から受け取った値が AST の形かどうかを検証する関数は、`@cosense-toolbox/parser/schema` の `isPage` です。
 
 <DocHeading level={2} id="next" title="次に読む" />
 ノードの形と位置情報は [AST と位置情報]、HTML 出力の設定は [HTML への変換] をご覧ください。

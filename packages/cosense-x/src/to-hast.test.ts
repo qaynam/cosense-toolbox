@@ -1,6 +1,12 @@
 import { parse } from "@cosense-toolbox/parser"
 import { tableCellNotation } from "@cosense-toolbox/parser/extensions"
-import { escapeHtml, tableCellLineBreaks, toHtml } from "@cosense-toolbox/parser/html"
+import {
+  defaultHastHandlers,
+  escapeHtml,
+  type HastHandler,
+  tableCellLineBreaks,
+  toHtml,
+} from "@cosense-toolbox/parser/html"
 import type { Element, Root } from "hast"
 import { fromHtml } from "hast-util-from-html"
 import { toHtml as hastToHtmlRaw } from "hast-util-to-html"
@@ -59,6 +65,12 @@ describe("toHtml と同じ構造の HTML になる", () => {
     expect(hastToHtml(toHast(page, options))).toBe(normalize(toHtml(page, options)))
   })
 
+  it("classPrefix も toHtml と同じに効く", () => {
+    const options = { classPrefix: "csn-" }
+    const page = parse(KITCHEN_SINK)
+    expect(hastToHtml(toHast(page, options))).toBe(normalize(toHtml(page, options)))
+  })
+
   it.each(fixtures.tableCell.map((fixture) => fixture.input))("表のセル: %s", (cell) => {
     const page = parse(`タイトル\ntable:表\n ${cell}\t[リンク]`)
     expect(hastToHtml(toHast(page))).toBe(normalize(toHtml(page)))
@@ -85,7 +97,7 @@ describe("リンクの解決", () => {
   it("resolveLink が null を返したリンクはテキストになる", () => {
     const html = render("タイトル\n[a] #b [/p/c]", { resolveLink: () => null })
     expect(html).toBe(
-      '<div class="page"><h1 class="title">タイトル</h1><div class="line">a #b /p/c</div></div>',
+      '<div class="page"><h1 class="line line-title">タイトル</h1><div class="line">a #b /p/c</div></div>',
     )
   })
 
@@ -93,12 +105,46 @@ describe("リンクの解決", () => {
     const html = render("タイトル\n[b]", {
       resolveLink: () => ({ href: "/posts/b", label: "B のタイトル" }),
     })
-    expect(html).toContain('<a class="link" href="/posts/b">B のタイトル</a>')
+    expect(html).toContain('<a class="page-link" href="/posts/b">B のタイトル</a>')
   })
 
   it("script が動く URL を返してもリンクにしない", () => {
     const html = render("タイトル\n[a]", { resolveLink: () => ({ href: "javascript:alert(1)" }) })
     expect(html).toContain('<div class="line">a</div>')
+  })
+})
+
+describe("handlers から見たリンクの解決 (ctx.options.pageUrl)", () => {
+  /** `ctx.options.pageUrl` が返した URL を `data-url` に出すハンドラ。 */
+  const showPageUrl: HastHandler<"internalLink"> = (node, ctx) => ({
+    type: "element",
+    tagName: "a",
+    properties: { dataUrl: ctx.options.pageUrl(node.target, node) },
+    children: [],
+  })
+
+  it("parser の既定の internalLink に任せると、resolveLink が決めた URL へのリンクになる", () => {
+    const html = render("タイトル\n[b]", {
+      resolveLink: () => ({ href: "/posts/b" }),
+      handlers: { internalLink: defaultHastHandlers.internalLink },
+    })
+    expect(html).toContain('<a class="page-link" href="/posts/b">b</a>')
+  })
+
+  it("resolveLink が null を返したリンクでは空文字を返す", () => {
+    const html = render("タイトル\n[b]", {
+      resolveLink: () => null,
+      handlers: { internalLink: showPageUrl },
+    })
+    expect(html).toContain('<a data-url=""></a>')
+  })
+
+  it("resolveLink が script の動く URL を返したリンクでは空文字を返す", () => {
+    const html = render("タイトル\n[b]", {
+      resolveLink: () => ({ href: "javascript:alert(1)" }),
+      handlers: { internalLink: showPageUrl },
+    })
+    expect(html).toContain('<a data-url=""></a>')
   })
 })
 

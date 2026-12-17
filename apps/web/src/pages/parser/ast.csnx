@@ -24,11 +24,17 @@ toc:
 ---
 AST と位置情報
 
-`parse` が返す `Page` の構造と、各ノードが持つ `position` を説明します。
+`parse` が返す `Page` は、どのような構造でしょうか。各ノードが持つ `position` と合わせて見ていきましょう。
+
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ 
+ const page = parse("今日のメモ\n[プロジェクト] を確認する")
+ page.children[1]?.type // "line"
 
 <DocHeading level={2} id="blocks" title="ブロックの構造" />
 
-`Page` の直下には、タイトル、通常行、コードブロック、テーブルのいずれかが並びます。ブロック同士は入れ子にならず、インデントの深さは `LineBlock.indent` に数値で記録されます。
+`Page` の直下には、タイトル、通常行、コードブロック、テーブルのいずれかが並びます。ブロック同士は入れ子になりません。インデントの深さを表す数値は `LineBlock.indent` です。
 
 code:text
  Page
@@ -39,28 +45,28 @@ code:text
 
 <DocHeading level={2} id="inline" title="インラインノード" />
 
-タイトル行、通常行、テーブルセルの中にはインラインノードが入ります。各ノードは `type` で判別します。
+タイトル行、通常行、テーブルセルの中にあるのがインラインノードです。各ノードは `type` で判別できます。
 ただしタイトル行は Cosense Web と同じく記法を読まないので、`TitleBlock` の `children` は書いたままの文字の `text` 1 つです (タイトルが空なら無し)。
 
-`text` は通常の文字列、`internalLink` / `externalLink` / `projectLink` は各種リンク、`hashtag` はタグです。`inlineCode`、`image`、`video`、`audio`、`embed`、`location`、`icon`、`formula`、`decoration` もそれぞれ別のノードになります。
+`text` は通常の文字列、`internalLink` / `externalLink` / `projectLink` は各種リンク、`hashtag` はタグです。`inlineCode`、`image`、`video`、`audio`、`embed`、`location`、`icon`、`formula`、`decoration` も、それぞれ別のノードとして扱います。
 
-テーブルセルは既定ではリンク記法だけを解析し、それ以外は文字として残します。セル内で装飾などを読みたい場合は `tableCellNotation()` を使います。
+テーブルセルは既定ではリンク記法だけを解析し、それ以外は文字として残します。セル内で装飾などを読みたい場合は `tableCellNotation()` を使ってください。
 
 <DocHeading level={2} id="media" title="動画・音声・埋め込み・地図" />
 
-Cosense Web がプレーヤーとして表示する URL は、外部リンクではなく専用のノードになります。どれも角括弧で囲んだときだけで、裸の URL は外部リンクのままです。
+Cosense Web がプレーヤーとして表示する URL には、外部リンクと区別して専用のノードを使います。どれも角括弧で囲んだときだけで、裸の URL は外部リンクのままです。
 
  `video` は `[https://…/a.mp4]` です。拡張子は mp4、webm、mov で、`[[…]]` で囲むと `large`、URL を 2 つ並べると `link` が付きます。
  `audio` は `[https://…/a.mp3]` です。拡張子は wav、mp3、weba、ogg、aac で、URL の前後に書いた文字が `label` になります。
- `embed` は YouTube、Vimeo、Spotify、anchor.fm の URL です。`provider` と、サービスの中での `id` を持ちます。YouTube と Spotify は `id` が何を指すかを `kind` に持ちます。
+ `embed` は YouTube、Vimeo、Spotify、anchor.fm の URL です。`provider` と、サービスの中での `id` を持ちます。YouTube と Spotify の `kind` は、`id` が何を指すかを表す値です。
 
  `location` は `[N35.68,E139.76]` の地図です。`,Z14` でズームを付けられ、座標の前後に書いた文字が `label` になります。緯度と経度は数値で、南緯と西経は負の数です。
 
-どのノードも URL は書かれたままです。埋め込みを `<iframe>` に入れる URL は <DocLink href="/parser/parse/#embed-src" label="asEmbedSrc" /> で、地図の Google マップの URL は <DocLink href="/parser/parse/#map-url" label="asMapUrl" /> で作ります。
+どのノードも、URL はソースに書いたままです。埋め込みを `<iframe>` に入れる URL は <DocLink href="/parser/parse/#embed-src" label="asEmbedSrc" /> で、地図の Google マップの URL は <DocLink href="/parser/parse/#map-url" label="asMapUrl" /> で作ります。
 
 <DocHeading level={2} id="decoration" title="装飾ノード" />
 
-Cosense の装飾は入れ子ではなく、1つのノードが複数の記号を `markers` に保持します。たとえば `[-/ 文字]` は打ち消しと斜体の記号を同じノードに持ちます。
+Cosense の装飾は入れ子にせず、1つのノードの `markers` に複数の記号をまとめます。たとえば `[-/ 文字]` が同じノードに持つのは、打ち消しと斜体の記号です。
 
 `markers` は記号の出現順で、重複しません。見た目のフラグとして解釈するのは `*`、`/`、`-`、`_` です。ほかの装飾記号は描画側で扱います。
 
@@ -82,7 +88,7 @@ code:ts
 
 `offset` はバイト数ではなく JavaScript の文字列オフセットです。`source.slice(start.offset, end.offset)` で、そのノードに対応する元テキストを切り出せます。
 
-CRLF と CR は解析前に LF へ正規化されます。したがって位置は正規化後の文字列を基準にします。
+パーサーは解析前に CRLF と CR を LF へ正規化します。そのため、位置の基準は正規化後の文字列です。
 
 <DocHeading level={2} id="use" title="位置情報の使い道" />
 

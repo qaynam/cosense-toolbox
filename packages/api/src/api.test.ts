@@ -1,4 +1,4 @@
-import { Effect, Either, Layer, Option } from "effect"
+import { Cause, Effect, Either, Layer, Option } from "effect"
 import { describe, expect, it } from "vitest"
 
 import { createCosenseApi } from "./api"
@@ -41,6 +41,15 @@ const runFailure = <A, E>(
   effect: Effect.Effect<A, E, HttpClient>,
   layer: Layer.Layer<HttpClient>,
 ): Promise<E> => Effect.runPromise(Effect.flip(Effect.provide(effect, layer)))
+
+/** effect を走らせ、失敗の型に入れずに止めたもの (defect) を返す。defect でなければ `undefined`。 */
+const runDefect = <A, E>(
+  effect: Effect.Effect<A, E, HttpClient>,
+  layer: Layer.Layer<HttpClient>,
+): Promise<unknown> =>
+  Effect.runPromise(Effect.flip(Effect.sandbox(Effect.provide(effect, layer)))).then((cause) =>
+    Option.getOrUndefined(Cause.dieOption(cause)),
+  )
 
 const headersOf = (call: Call | undefined): Record<string, string> =>
   call?.init.headers as Record<string, string>
@@ -168,6 +177,16 @@ describe("読み取り", () => {
     })
   })
 
+  it("getMe() は、PAT が無くゲストとして答えられても (isGuest) 失敗せず、id の空の Me を返す", async () => {
+    const { layer } = testHttpClient(() => json({ isGuest: true }))
+    expect(await run(createCosenseApi().getMe(), layer)).toEqual({
+      id: "",
+      name: "",
+      displayName: "",
+      pageFilters: [],
+    })
+  })
+
   it("listProjects() は、応答の projects を返す", async () => {
     const { layer } = testHttpClient(() => json({ projects: [{ id: "p1", name: "myproject" }] }))
     const result = await run(api.listProjects(), layer)
@@ -217,6 +236,50 @@ describe("読み取り", () => {
     )
   })
 
+  it("listPages() のページは、無い項目を 0 や空にして返す", async () => {
+    const { layer } = testHttpClient(() => json({ count: 1, pages: [{ id: "a", title: "A" }] }))
+    const result = await run(myproject.listPages(), layer)
+    expect(result.pages).toEqual([
+      {
+        id: "a",
+        title: "A",
+        image: null,
+        descriptions: [],
+        users: [],
+        linked: 0,
+        views: 0,
+        linesCount: 0,
+        charsCount: 0,
+        created: 0,
+        updated: 0,
+        accessed: 0,
+        pin: 0,
+      },
+    ])
+  })
+
+  it("listPages() のページは、書き換えたことのある人と、最後に書き換えた人を id で返す", async () => {
+    const { layer } = testHttpClient(() =>
+      json({
+        count: 1,
+        pages: [
+          {
+            id: "a",
+            user: { id: "u1" },
+            lastUpdateUser: { id: "u2" },
+            users: [{ id: "u2" }, { id: "u3" }],
+          },
+        ],
+      }),
+    )
+    const result = await run(myproject.listPages(), layer)
+    expect(result.pages[0]).toMatchObject({
+      user: { id: "u1" },
+      lastUpdateUser: { id: "u2" },
+      users: [{ id: "u2" }, { id: "u3" }],
+    })
+  })
+
   it("listPages() の絞り込みは、filterType と filterValue の両方があるときだけ送る", async () => {
     const { layer, calls } = testHttpClient(() => json({}))
     await run(myproject.listPages({ filterType: "icon" }), layer)
@@ -243,7 +306,7 @@ describe("getPage", () => {
         id: "page1",
         title: "My Page",
         commitId: "commit1",
-        lines: [{ id: "line1", text: "hello", updated: 0, userId: "" }],
+        lines: [{ id: "line1", text: "hello", created: 0, updated: 0, userId: "" }],
         created: 0,
         updated: 1700000000,
         accessed: 0,
@@ -262,6 +325,23 @@ describe("getPage", () => {
     expect(calls[0]?.url).toBe(
       "https://scrapbox.io/api/pages/v2/myproject/My_Page/?followRename=true",
     )
+  })
+
+  it("行ごとに、作った日時と、最後に書き換えた日時と人を返す", async () => {
+    const { layer } = testHttpClient(() =>
+      json({
+        id: "page1",
+        title: "My Page",
+        persistent: true,
+        lines: [
+          { id: "line1", text: "My Page", created: 1700000000, updated: 1700000500, userId: "u1" },
+        ],
+      }),
+    )
+    const page = await run(myproject.getPage("My Page"), layer)
+    expect(Option.getOrThrow(page).lines).toEqual([
+      { id: "line1", text: "My Page", created: 1700000000, updated: 1700000500, userId: "u1" },
+    ])
   })
 
   it("Infobox の定義と、本文から抜き出した値と、抜き出しを止めた定義ページを返す", async () => {
@@ -410,6 +490,60 @@ describe("getRelatedPages", () => {
     expect(result.synonyms).toEqual([["Taro", "taro_yamada"]])
     expect(calls.map((call) => call.url)).toContain(
       "https://scrapbox.io/api/pages/v2/myproject/My_Page/links2hop?nextId=cursor%201",
+    )
+  })
+
+  /** 関連ページの応答。`count` 件のページと、続きの位置 (`nextId`) を持つ。 */
+  const relatedPage = (
+    hop: "links1hop" | "links2hop",
+    count: number,
+    nextId: string | null,
+  ): Response =>
+    json({
+      [hop]: Array.from({ length: count }, (_, i) => ({ id: String(i), title: `t${i}` })),
+      pagination: { hasNext: nextId !== null, nextId },
+    })
+
+  it("件数で切らずに、10 万件を超えても続きを最後まで辿る", async () => {
+    const { layer } = testHttpClient((url) => {
+      if (url.endsWith("/links1hop")) return relatedPage("links1hop", 100_000, "second")
+      if (url.includes("/links1hop?")) return relatedPage("links1hop", 7, null)
+      return relatedPage("links2hop", 0, null)
+    })
+    const result = await run(myproject.getRelatedPages("My Page"), layer)
+    expect(result.links1hop).toHaveLength(100_007)
+  })
+
+  it("hasNext が false なら、nextId があっても続きを取らない", async () => {
+    const { layer, calls } = testHttpClient((url) =>
+      url.endsWith("/links1hop")
+        ? json({ links1hop: [{ id: "a" }], pagination: { hasNext: false, nextId: "ignored" } })
+        : relatedPage("links2hop", 1, null),
+    )
+    await run(myproject.getRelatedPages("My Page"), layer)
+    expect(calls).toHaveLength(2)
+  })
+
+  it("同じ nextId を返し続けるサーバーでは、途中までを返さずに失敗する", async () => {
+    const { layer } = testHttpClient((url) =>
+      url.includes("/links2hop")
+        ? relatedPage("links2hop", 1, "again")
+        : relatedPage("links1hop", 1, null),
+    )
+    const failure = await runFailure(myproject.getRelatedPages("My Page"), layer)
+    expect(failure).toBeInstanceOf(CosenseApiError)
+    expect(failure).toMatchObject({ status: 200 })
+  })
+
+  it("nextId が前に辿った位置に戻っても、途中までを返さずに失敗する", async () => {
+    const { layer } = testHttpClient((url) => {
+      if (url.endsWith("/links2hop")) return relatedPage("links2hop", 1, "a")
+      if (url.endsWith("?nextId=a")) return relatedPage("links2hop", 1, "b")
+      if (url.endsWith("?nextId=b")) return relatedPage("links2hop", 1, "a")
+      return relatedPage("links1hop", 1, null)
+    })
+    expect(await runFailure(myproject.getRelatedPages("My Page"), layer)).toBeInstanceOf(
+      CosenseApiError,
     )
   })
 
@@ -670,6 +804,11 @@ describe("検索", () => {
     expect(calls[0]?.url).toBe(
       "https://scrapbox.io/api/pages/myproject/search/query?q=hello+world&skip=0&limit=100&sort=pageRank&field=lines",
     )
+  })
+
+  it("searchFullText() の count は、返した pages の数ではなく、見つかったページの数のまま返す", async () => {
+    const { layer } = testHttpClient(() => json({ count: 250, pages: [{ id: "a", title: "A" }] }))
+    expect((await run(myproject.searchFullText("hello"), layer)).count).toBe(250)
   })
 
   it("searchVector() は、ベクトル検索が無効なプロジェクト (490) なら空の結果を返す", async () => {
@@ -1397,6 +1536,22 @@ describe("createPage", () => {
     })
     const failure = await runFailure(myproject.createPage(["New page", "本文"]), layer)
     expect(failure).toMatchObject({ status: 409, code: "DuplicateTitle" })
+  })
+
+  it.each([
+    ["行が無い", []],
+    ["1 行目が空", ["", "本文"]],
+    ["1 行目が空白だけ", ["  ", "本文"]],
+    ["1 行目が全角の空白だけ", ["\u3000", "本文"]],
+  ])("%s なら、タイトルが無いので TypeError で止める (失敗の型には入れない)", async (_, lines) => {
+    const { layer } = server({})
+    expect(await runDefect(myproject.createPage(lines), layer)).toBeInstanceOf(TypeError)
+  })
+
+  it("タイトルが無ければ、同じタイトルのページを探しもせず、何も送らない", async () => {
+    const { layer, steps } = server({})
+    await runDefect(myproject.createPage(["", "本文"]), layer)
+    expect(steps()).toEqual([])
   })
 
   it("ほかの理由で断られたら、読み直さずにそのエラーで止める", async () => {

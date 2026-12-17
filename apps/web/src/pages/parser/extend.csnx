@@ -26,13 +26,23 @@ toc:
 
 `@cosense-toolbox/parser/extensions` から拡張用の型と既製の拡張を読み込めます。拡張を使わない場合、このサブパスを import する必要はありません。
 
+まずは `tableCellNotation()` を追加して、表のセルでも装飾を読めるようにしてみましょう。
+
+code:ts
+ import { parse } from "@cosense-toolbox/parser"
+ import { tableCellNotation } from "@cosense-toolbox/parser/extensions"
+ 
+ const page = parse("表\n table:table\n [* セル]", {
+   extensions: [tableCellNotation()],
+ })
+
 <DocHeading level={2} id="kinds" title="拡張の種類" />
 
-`InlineConstruct` は行の任意の位置から始まる記法を追加します。`BracketRule` は `[...]` の中身の解釈を追加します。`Extension` はそれらをまとめ、`parse` に渡す単位です。
+行の任意の位置から始まる記法は `InlineConstruct`、`[...]` の中身の解釈は `BracketRule` で追加します。これらをまとめ、`parse` に渡す単位が `Extension` です。
 
 <DocHeading level={2} id="add" title="記法を追加する" />
 
-拡張関数は記法が成立しない位置で `null` を返します。成立した場合はノードと消費した文字数を返します。位置情報はパーサーが付けます。
+拡張関数が返すのは、記法が成立する位置ならノードと消費した文字数、成立しない位置なら `null` です。位置情報はパーサーが付けるので、拡張側で用意する必要はありません。
 
 code:ts
  import { parse } from "@cosense-toolbox/parser"
@@ -51,11 +61,11 @@ code:ts
  const mentions: Extension = { constructs: [mention] }
  parse("メモ\n@qaynam に確認する", { extensions: [mentions] })
 
-拡張は既定のルールより先に試されます。既定の記法と同じ形を受け取る拡張を追加すると、その解釈を上書きできます。
+パーサーが先に試すのは、既定のルールより拡張のルールです。そのため、既定の記法と同じ形を受け取る拡張を追加すると、その解釈を上書きできます。
 
 <DocHeading level={2} id="table" title="テーブルセルの記法" />
 
-テーブルセルでは既定でリンク記法だけを解析します。`tableCellNotation()` を `extensions` に加えると、装飾などを含めてセル内の記法を解析できます。
+テーブルセルで既定で解析するのは、リンク記法だけです。`tableCellNotation()` を `extensions` に加えると、装飾などを含めてセル内の記法を解析できます。
 
 特定のノードだけをセルに残すには、拡張の `keepInTableCell` で判定します。セル内の文字列を `<br>` に置き換える描画拡張 `tableCellLineBreaks()` は [HTML への変換] を参照してください。
 
@@ -65,7 +75,7 @@ Cosense Web が埋め込まないサービスも、`BracketRule` から独自の
 
 <DocHeading level={2} id="node" title="独自ノード型" />
 
-既存のノード型に当てはまらない記法は、`InlineNodeMap` を declaration merging で拡張します。独自の `type` が走査や描画の型にも反映されます。
+既存のノード型に当てはまらない記法には、`InlineNodeMap` を declaration merging で拡張してください。独自の `type` も、走査や描画の型に含められます。
 
 code:ts
  import type { Position } from "@cosense-toolbox/parser"
@@ -76,11 +86,11 @@ code:ts
    }
  }
 
-描画時は `toHtml` の `handlers` にそのノード型を追加します。独自ノードを追加したのにハンドラーがない場合、子ノードがあればその内容が出力されます。
+描画時は `toHtml` の `handlers` にそのノード型を追加してください。ハンドラーのない独自ノードでは、子ノードがあればその内容を出力します。
 
 <DocHeading level={2} id="schema" title="AST を検証する" />
 
-`@cosense-toolbox/parser/schema` の `isPage` は、Worker や `postMessage` など外部から受け取った値が `Page` の形かを検証します。通常の `parse` は必ず AST を返すため、外部データを扱う場合に使います。
+`@cosense-toolbox/parser/schema` の `isPage` は、Worker や `postMessage` など外部から受け取った値が `Page` の形かを検証します。通常の `parse` は必ず AST を返すので、この検証が必要なのは外部データを扱う場面です。
 
 code:ts
  import { isPage } from "@cosense-toolbox/parser/schema"
@@ -90,7 +100,7 @@ code:ts
    // ここでは value を Page として扱える
  }
 
-どこが違うかを知りたい場合は `decodePage` を使います。結果は effect の `Either` で、失敗すると違っていた場所が分かります。
+どこが違うかも知りたい場合は、`decodePage` を使ってください。結果は effect の `Either` で、失敗すると違っていた場所が分かります。
 
 code:ts
  import { decodePage } from "@cosense-toolbox/parser/schema"

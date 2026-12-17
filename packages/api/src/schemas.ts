@@ -64,6 +64,8 @@ const PageSummarySchema = Schema.Struct({
   image: optionalNullableString,
   descriptions: optionalStrings,
   user: Schema.optionalWith(Schema.NullOr(UserRefSchema), { exact: true }),
+  lastUpdateUser: Schema.optionalWith(Schema.NullOr(UserRefSchema), { exact: true }),
+  users: Schema.optionalWith(Schema.Array(UserRefSchema), { default: () => [] }),
   linked: optionalNumber,
   views: optionalNumber,
   linesCount: optionalNumber,
@@ -78,6 +80,7 @@ const PageSummarySchema = Schema.Struct({
 const PageDetailLineSchema = Schema.Struct({
   id: optionalString,
   text: optionalString,
+  created: optionalNumber,
   updated: optionalNumber,
   userId: optionalString,
 })

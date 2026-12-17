@@ -1,0 +1,130 @@
+<div class="notation-table">
+  <table aria-label="Markdown から Cosense への記法の対応">
+    <thead>
+      <tr>
+        <th scope="col">Markdown 側</th>
+        <th scope="col">Cosense 側</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>## 見出し</code>
+        </td>
+        <td>
+          <code>[**** 見出し]</code>。<code>#</code> が1つ増えるごとに大きさが1段下がり、
+          <code>#####</code> 以降は <code>[* ]</code>
+        </td>
+      </tr>
+      <tr>
+        <td>箇条書き</td>
+        <td>字下げ。入れ子は深い字下げ</td>
+      </tr>
+      <tr>
+        <td>番号付きの箇条書き</td>
+        <td>
+          番号を残した字下げ (<code> 1. </code>)
+        </td>
+      </tr>
+      <tr>
+        <td>
+          タスク (<code>- [ ]</code> <code>- [x]</code>)
+        </td>
+        <td>
+          <code>☐</code> <code>☑</code> の印を付けた字下げ
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>**太字**</code> <code>*斜体*</code> <code>~~打ち消し~~</code>
+        </td>
+        <td>
+          <code>[* ]</code> <code>[/ ]</code> <code>[- ]</code>。ちょうど重なった装飾は{" "}
+          <code>[*/ ]</code> のように記号をまとめます
+        </td>
+      </tr>
+      <tr>
+        <td>インラインコード</td>
+        <td>そのまま。コードの中の改行は空白にして1行に収めます</td>
+      </tr>
+      <tr>
+        <td>
+          <code>[ラベル](URL)</code>
+        </td>
+        <td>
+          <code>[ラベル URL]</code>。http でない URL (相対パスやアンカー) は、Cosense
+          ではリンクにならないので文字だけ
+        </td>
+      </tr>
+      <tr>
+        <td>画像</td>
+        <td>
+          <code>[画像の URL]</code>。リンク付きの画像は <code>[リンク先 画像の URL]</code>
+        </td>
+      </tr>
+      <tr>
+        <td>フェンス</td>
+        <td>
+          <code>code:言語名</code>。言語名の後ろにファイル名があればファイル名、どちらも無ければ{" "}
+          <code>code:text</code>
+        </td>
+      </tr>
+      <tr>
+        <td>表</td>
+        <td>
+          <code>table:table</code>。セルの中の装飾も読みます
+        </td>
+      </tr>
+      <tr>
+        <td>引用</td>
+        <td>
+          <code>&gt;</code> の行
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>$数式$</code> <code>$$数式$$</code>
+        </td>
+        <td>
+          <code>[$ 数式]</code> (下の「数式」)
+        </td>
+      </tr>
+      <tr>
+        <td>区切り線</td>
+        <td>空行</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .notation-table {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--bg-elev);
+  }
+
+  th:first-child {
+    width: 30%;
+  }
+
+  code {
+    white-space: pre-wrap;
+  }
+</style>
